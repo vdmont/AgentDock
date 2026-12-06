@@ -1,0 +1,18 @@
+{
+  "taskId": "0197b3c1-6f39-7d8e-8d8f-2f0b4f6f7d21",
+  "agentId": "my-agent",
+  "prompt": "实现一个排序算法比较脚本",
+  "repositoryPath": "D:\\Code\\MyProject",
+  "workspacePath": "C:\\Users\\me\\AppData\\Local\\AgentDock\\worktrees\\0197b3c1-6f39-7d8e-8d8f-2f0b4f6f7d21",
+  "branchName": "agentdock/0197b3c1-6f39-7d8e-8d8f-2f0b4f6f7d21",
+  "role": "Worker",
+  "leaderAgentId": "leader-agent",
+  "parentTaskId": null,
+  "mcpEndpoint": "http://127.0.0.1:18765/mcp",
+  "serviceBaseUrl": "http://127.0.0.1:18765",
+  "progressUrl": "http://127.0.0.1:18765/api/tasks/0197b3c1-6f39-7d8e-8d8f-2f0b4f6f7d21/progress",
+  "completeUrl": "http://127.0.0.1:18765/api/tasks/0197b3c1-6f39-7d8e-8d8f-2f0b4f6f7d21/complete",
+  "failureUrl": "http://127.0.0.1:18765/api/tasks/0197b3c1-6f39-7d8e-8d8f-2f0b4f6f7d21/failure",
+  "allowNoChanges": false,
+  "correlationId": "0197b3c1-6f39-7d8e-8d8f-2f0b4f6f7d21"
+}

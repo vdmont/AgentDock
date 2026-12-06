@@ -1,0 +1,12 @@
+import { openBridge } from "./bridge-client.mjs";
+const bridge = openBridge();
+await bridge.initialize();
+const { tools } = await bridge.call("tools/list");
+const names = tools.map((t) => t.name);
+console.log("COUNT=" + names.length);
+for (const name of names) console.log("  " + name);
+const seen = new Map();
+for (const name of names) seen.set(name, (seen.get(name) ?? 0) + 1);
+const dupes = [...seen.entries()].filter(([, count]) => count > 1);
+console.log("DUPLICATES=" + (dupes.map(([n, c]) => n + " x" + c).join(", ") || "none"));
+bridge.close();

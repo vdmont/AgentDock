@@ -1,0 +1,20 @@
+{
+  "agent": {
+    "id": "my-agent",
+    "displayName": "My Agent",
+    "kind": "desktop",
+    "avatarGlyph": "MA",
+    "accentHex": "#6366F1",
+    "capabilities": {
+      "canLead": true,
+      "canCode": true,
+      "canReview": true,
+      "canUseTools": true,
+      "supportsStreaming": true,
+      "supportsApproval": true
+    }
+  },
+  "callbackUrl": "http://127.0.0.1:18800/agentdock/tasks",
+  "heartbeatSeconds": 30,
+  "executionTimeoutSeconds": 1800
+}

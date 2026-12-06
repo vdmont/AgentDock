@@ -1,0 +1,25 @@
+{
+  "agent": {
+    "id": "my-agent",
+    "displayName": "My Agent",
+    "kind": "cli",
+    "avatarGlyph": "MA",
+    "accentHex": "#6366F1",
+    "capabilities": {
+      "canLead": true,
+      "canCode": true,
+      "canReview": true,
+      "canUseTools": true,
+      "supportsStreaming": true,
+      "supportsApproval": true
+    }
+  },
+  "launch": {
+    "command": "C:\\Tools\\my-agent-worker.exe",
+    "args": ["--once"],
+    "workingDirectory": "C:\\Tools",
+    "mode": "stdin-json"
+  },
+  "heartbeatSeconds": 30,
+  "executionTimeoutSeconds": 1800
+}

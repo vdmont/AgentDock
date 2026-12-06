@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "agent": {
+    "id": "mcode-agentdock",
+    "displayName": "MiniMax Code (AgentDock 连接器)",
+    "kind": "desktop",
+    "version": "3.1.0",
+    "description": "MiniMax Code 按 AgentDock 协议 3 接入：stdio MCP 客户端转发全部原生工具，另有本机回环任务回调连接器负责注册、心跳与结果回报。"
+  },
+  "capabilities": {
+    "canLead": true,
+    "canCode": true,
+    "canReview": true,
+    "canUseTools": true,
+    "supportsStreaming": true,
+    "supportsApproval": true
+  },
+  "callback": {
+    "url": "http://127.0.0.1:0/agentdock/tasks",
+    "heartbeatSeconds": 30,
+    "executionTimeoutSeconds": 1800
+  },
+  "execution": {
+    "mode": "remote-callback",
+    "completion": "explicit-callback",
+    "allowNoChanges": false
+  },
+  "connection": {
+    "type": "mcp-stdio",
+    "command": "node",
+    "args": [
+      "server.mjs"
+    ]
+  },
+  "runtime": {
+    "executablePath": "node",
+    "workingDirectory": ".",
+    "dataDirectory": "%LOCALAPPDATA%\\AgentDock",
+    "logDirectory": "logs",
+    "healthCheck": {
+      "type": "http",
+      "endpoint": "http://127.0.0.1:18765/health",
+      "intervalSeconds": 30
+    }
+  },
+  "registration": {
+    "autoRegister": true,
+    "manifestPath": "agentdock.connector.json"
+  },
+  "metadata": {
+    "transport": "mcp-stdio",
+    "stability": "stable",
+    "direction": "agent-as-remote-connector",
+    "avatarGlyph": "MC",
+    "accentHex": "#FF5A5F",
+    "callbackPort": "ephemeral",
+    "notes": "协议 3：回调地址端口为 0（由系统分配临时端口），避免与上一个会话残留实例抢端口；连接器每 30 秒用 MCP 的 agentdock_register 重新登记一次，既保证服务端保存 launch 启动规格，也保证服务端记录的回调地址指向一个活着的连接器实例；agent 段不允许 avatarGlyph/accentHex，故放在 metadata，由连接器映射进注册请求。"
+  }
+}

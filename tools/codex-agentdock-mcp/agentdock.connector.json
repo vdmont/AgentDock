@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "agent": {
+    "id": "codex",
+    "displayName": "Codex Local Connector",
+    "kind": "codex-cli-connector",
+    "version": "2.0.0",
+    "description": "Protocol 2 MCP client and callback connector for Codex and local AgentDock."
+  },
+  "capabilities": {
+    "canLead": true,
+    "canCode": true,
+    "canReview": true,
+    "canUseTools": true,
+    "supportsStreaming": true,
+    "supportsApproval": true
+  },
+  "callback": {
+    "url": "http://127.0.0.1:0/agentdock/tasks",
+    "heartbeatSeconds": 15,
+    "executionTimeoutSeconds": 1800
+  },
+  "execution": {
+    "mode": "remote-callback",
+    "completion": "explicit-callback",
+    "allowNoChanges": false
+  },
+  "connection": {
+    "type": "mcp-http",
+    "endpoint": "http://127.0.0.1:18765/mcp",
+    "auth": {
+      "type": "token-file",
+      "path": "%LOCALAPPDATA%\\AgentDock\\service-token",
+      "header": "X-AgentDock-Token"
+    }
+  },
+  "runtime": {
+    "executablePath": "node",
+    "workingDirectory": ".",
+    "dataDirectory": "%LOCALAPPDATA%\\AgentDock",
+    "healthCheck": {
+      "type": "process",
+      "intervalSeconds": 15
+    }
+  },
+  "registration": {
+    "autoRegister": true,
+    "manifestPath": "agentdock.connector.json"
+  },
+  "metadata": {
+    "transport": "stdio-mcp-client-plus-loopback-callback",
+    "protocolVersion": 2,
+    "stability": "stable",
+    "serverName": "agentdock-local",
+    "callbackPort": "assigned-at-runtime"
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "agent": {
+    "id": "mcode-e2e",
+    "displayName": "MiniMax Code E2E 主 Agent",
+    "kind": "desktop",
+    "version": "3.1.0",
+    "description": "协议 3 端到端测试用的主 Agent（runner 型，含 launch 启动规格）。"
+  },
+  "capabilities": {
+    "canLead": true,
+    "canCode": true,
+    "canReview": true,
+    "canUseTools": true,
+    "supportsStreaming": true,
+    "supportsApproval": true
+  },
+  "callback": {
+    "url": "http://127.0.0.1:0/agentdock/tasks",
+    "heartbeatSeconds": 30,
+    "executionTimeoutSeconds": 600
+  },
+  "execution": {
+    "mode": "remote-callback",
+    "completion": "explicit-callback",
+    "allowNoChanges": false
+  },
+  "connection": {
+    "type": "mcp-stdio",
+    "command": "node",
+    "args": [
+      "server.mjs"
+    ]
+  },
+  "runtime": {
+    "workingDirectory": ".",
+    "dataDirectory": "%LOCALAPPDATA%\\AgentDock",
+    "logDirectory": "logs",
+    "healthCheck": {
+      "type": "http",
+      "endpoint": "http://127.0.0.1:18765/health",
+      "intervalSeconds": 30
+    }
+  },
+  "registration": {
+    "autoRegister": true,
+    "manifestPath": "e2e.connector.json"
+  },
+  "metadata": {
+    "transport": "mcp-stdio",
+    "stability": "experimental",
+    "direction": "agent-as-remote-connector",
+    "avatarGlyph": "MC",
+    "accentHex": "#FF5A5F",
+    "callbackPort": "ephemeral",
+    "runner": {
+      "command": [
+        "node",
+        "e2e-runner.mjs"
+      ]
+    },
+    "extraAgents": [
+      {
+        "id": "mcode-e2e-reviewer",
+        "displayName": "MiniMax Code E2E 审查 Agent",
+        "kind": "cli",
+        "avatarGlyph": "RV",
+        "accentHex": "#8B5CF6",
+        "callbackPath": "/agentdock/tasks/mcode-e2e-reviewer",
+        "runner": {
+          "command": [
+            "node",
+            "e2e-reviewer-runner.mjs"
+          ]
+        }
+      }
+    ]
+  }
+}

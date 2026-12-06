@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AgentDock.Adapters/AgentDock.Adapters.csproj" />
+    <Project Path="src/AgentDock.App/AgentDock.App.csproj" />
+    <Project Path="src/AgentDock.Core/AgentDock.Core.csproj" />
+    <Project Path="src/AgentDock.Service/AgentDock.Service.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AgentDock.Tests/AgentDock.Tests.csproj" />
+  </Folder>
+</Solution>

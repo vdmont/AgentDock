@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentdock.local/schemas/connector-manifest.schema.json",
+  "title": "AgentDock Connector Manifest",
+  "description": "Describes how an Agent or connector integrates with AgentDock.",
+  "type": "object",
+  "required": ["schemaVersion", "agent", "capabilities", "connection"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "agent": {
+      "type": "object",
+      "required": ["id", "displayName", "kind", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "homepage": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "canLead": { "type": "boolean", "default": true },
+        "canCode": { "type": "boolean", "default": true },
+        "canReview": { "type": "boolean", "default": true },
+        "canUseTools": { "type": "boolean", "default": true },
+        "supportsStreaming": { "type": "boolean", "default": true },
+        "supportsApproval": { "type": "boolean", "default": true }
+      }
+    },
+    "callback": {
+      "type": "object",
+      "required": ["url"],
+      "additionalProperties": false,
+      "properties": {
+        "url": { "type": "string", "minLength": 1 },
+        "heartbeatSeconds": { "type": "integer", "minimum": 5, "maximum": 300, "default": 30 },
+        "executionTimeoutSeconds": { "type": "integer", "minimum": 30, "maximum": 86400, "default": 1800 }
+      }
+    },
+    "launch": {
+      "type": "object",
+      "required": ["command"],
+      "additionalProperties": false,
+      "properties": {
+        "command": { "type": "string", "minLength": 1 },
+        "args": { "type": "array", "items": { "type": "string", "minLength": 1 }, "maxItems": 128 },
+        "workingDirectory": { "type": "string" },
+        "mode": { "enum": ["stdin-json"], "default": "stdin-json" }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "enum": ["remote-callback", "mcp-client", "cli", "sdk", "ui-automation"] },
+        "completion": { "enum": ["explicit-callback", "explicit-mcp", "cli-event"] },
+        "allowNoChanges": { "type": "boolean", "default": false }
+      }
+    },
+    "connection": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type", "endpoint"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "mcp-http" },
+            "endpoint": { "type": "string", "minLength": 1 },
+            "auth": { "$ref": "#/$defs/auth" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "command"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "mcp-stdio" },
+            "command": { "type": "string", "minLength": 1 },
+            "args": { "type": "array", "items": { "type": "string" } },
+            "env": { "type": "object", "additionalProperties": { "type": "string" } }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "baseUrl"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "http" },
+            "baseUrl": { "type": "string", "minLength": 1 },
+            "auth": { "$ref": "#/$defs/auth" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "endpoint"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "websocket" },
+            "endpoint": { "type": "string", "minLength": 1 },
+            "auth": { "$ref": "#/$defs/auth" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "command"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "cli" },
+            "command": { "type": "string", "minLength": 1 },
+            "args": { "type": "array", "items": { "type": "string" } },
+            "env": { "type": "object", "additionalProperties": { "type": "string" } }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "module", "entrypoint"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "sdk" },
+            "module": { "type": "string", "minLength": 1 },
+            "entrypoint": { "type": "string", "minLength": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "executablePath", "windowTitle"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "ui-automation" },
+            "executablePath": { "type": "string", "minLength": 1 },
+            "windowTitle": { "type": "string", "minLength": 1 },
+            "stability": { "enum": ["experimental", "stable"] }
+          }
+        }
+      ]
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "executablePath": { "type": "string" },
+        "workingDirectory": { "type": "string" },
+        "dataDirectory": { "type": "string" },
+        "logDirectory": { "type": "string" },
+        "healthCheck": { "$ref": "#/$defs/healthCheck" }
+      }
+    },
+    "registration": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "autoRegister": { "type": "boolean", "default": true },
+        "manifestPath": { "type": "string" }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "auth": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["token-file", "token-env", "bearer-env", "none"] },
+        "path": { "type": "string" },
+        "envVar": { "type": "string" },
+        "header": { "type": "string", "default": "X-AgentDock-Token" }
+      }
+    },
+    "healthCheck": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["process", "http", "mcp", "none"] },
+        "endpoint": { "type": "string", "minLength": 1 },
+        "intervalSeconds": { "type": "integer", "minimum": 5, "maximum": 3600, "default": 30 }
+      }
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "agent": {
+    "id": "mcode-handoff-agent",
+    "displayName": "MiniMax 连接器交接自检 Agent",
+    "kind": "cli",
+    "version": "3.1.0",
+    "description": "协议 3 宿主会话交接自检用的独立 Agent：不带启动规格，专测 inbox 收单 + 宿主认领 + 显式回报。"
+  },
+  "capabilities": {
+    "canLead": true,
+    "canCode": true,
+    "canReview": true,
+    "canUseTools": true,
+    "supportsStreaming": true,
+    "supportsApproval": true
+  },
+  "callback": {
+    "url": "http://127.0.0.1:0/agentdock/tasks",
+    "heartbeatSeconds": 30,
+    "executionTimeoutSeconds": 600
+  },
+  "execution": {
+    "mode": "remote-callback",
+    "completion": "explicit-callback",
+    "allowNoChanges": true
+  },
+  "connection": {
+    "type": "mcp-stdio",
+    "command": "node",
+    "args": [
+      "server.mjs"
+    ]
+  },
+  "runtime": {
+    "workingDirectory": ".",
+    "dataDirectory": "%LOCALAPPDATA%\\AgentDock",
+    "logDirectory": "logs",
+    "healthCheck": {
+      "type": "http",
+      "endpoint": "http://127.0.0.1:18765/health",
+      "intervalSeconds": 30
+    }
+  },
+  "registration": {
+    "autoRegister": true,
+    "manifestPath": "handoff.connector.json"
+  },
+  "metadata": {
+    "transport": "mcp-stdio",
+    "stability": "experimental",
+    "direction": "agent-as-remote-connector",
+    "avatarGlyph": "HF",
+    "accentHex": "#F59E0B",
+    "callbackPort": "ephemeral",
+    "notes": "交接自检专用：独立 Agent ID 与独立 inbox，避免与生产注册 mcode-agentdock 抢同一条记录。"
+  }
+}

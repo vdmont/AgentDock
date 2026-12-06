@@ -1,0 +1,14 @@
+{
+  "name": "@agentdock/connector",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Generic local AgentDock connector runtime and stdio MCP bridge",
+  "main": "index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./adapters/codex": "./adapters/codex.mjs",
+    "./adapters/manual-inbox": "./adapters/manual-inbox.mjs",
+    "./adapters/runner": "./adapters/runner.mjs"
+  }
+}

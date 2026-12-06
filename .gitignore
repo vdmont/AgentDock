@@ -1,0 +1,47 @@
+# Build output
+**/bin/
+**/obj/
+**/node_modules/
+.vs/
+
+# Local user / IDE files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# AgentDock runtime data and secrets
+data/*
+!data/README.md
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.log
+service-token
+
+# Test and coverage output
+TestResults/
+coverage/
+*.trx
+*.coverage
+
+# OS files
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Unrelated local files and nested repositories
+/group-rep-theory-notes/
+/nul
+/package.json
+/sorting_compare.py
+
+# External connector runtime / investigation artifacts
+/tools/**/sandbox-repo/
+/tools/**/tasks-inbox/
+/tools/**/codex-home/
+/tools/**/logs/
+/tools/**/service-path.txt
+/tools/**/gitconfig-agentdock

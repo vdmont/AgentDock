@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "agent": {
+    "id": "mcode-selftest-agent",
+    "displayName": "MiniMax 连接器自检 Agent",
+    "kind": "cli",
+    "version": "3.1.0",
+    "description": "协议 3 自检用的 runner 型 Agent：验证启动规格落库与离线唤醒。"
+  },
+  "capabilities": {
+    "canLead": true,
+    "canCode": true,
+    "canReview": true,
+    "canUseTools": true,
+    "supportsStreaming": true,
+    "supportsApproval": true
+  },
+  "callback": {
+    "url": "http://127.0.0.1:0/agentdock/tasks",
+    "heartbeatSeconds": 15,
+    "executionTimeoutSeconds": 300
+  },
+  "execution": {
+    "mode": "cli",
+    "completion": "cli-event",
+    "allowNoChanges": false
+  },
+  "connection": {
+    "type": "mcp-stdio",
+    "command": "node",
+    "args": [
+      "server.mjs"
+    ]
+  },
+  "runtime": {
+    "workingDirectory": ".",
+    "dataDirectory": "%LOCALAPPDATA%\\AgentDock",
+    "logDirectory": "logs",
+    "healthCheck": {
+      "type": "http",
+      "endpoint": "http://127.0.0.1:18765/health",
+      "intervalSeconds": 30
+    }
+  },
+  "registration": {
+    "autoRegister": true,
+    "manifestPath": "selftest.connector.json"
+  },
+  "metadata": {
+    "transport": "mcp-stdio",
+    "stability": "experimental",
+    "direction": "agent-as-remote-connector",
+    "avatarGlyph": "ST",
+    "accentHex": "#0EA5E9",
+    "callbackPort": "ephemeral",
+    "runner": {
+      "command": [
+        "node",
+        "selftest-runner.mjs"
+      ]
+    },
+    "notes": "runner 型 Agent：注册时带 launch 启动规格，用于验证协议 3 的离线唤醒（detach 后仍可接任务，服务端用启动规格拉起一次性 worker）。"
+  }
+}
