@@ -14,11 +14,22 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         _client = ((App)Application.Current).Client;
-        InitializeComponent();
+        AgentDockLog.Write("MainWindow ctor begin");
+        try
+        {
+            InitializeComponent();
+        }
+        catch (Exception ex)
+        {
+            AgentDockLog.Write($"MainWindow InitializeComponent FAILED: {ex.GetType().Name}: {ex.Message}");
+            throw;
+        }
+        AgentDockLog.Write("MainWindow InitializeComponent done");
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
-        AppWindow.SetIcon("Assets/AppIcon.ico");
+        // 打包启动时进程工作目录是 system32，必须用绝对路径（安装目录内）。
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
         AppWindow.Title = "AgentDock";
         AppWindow.Resize(new Windows.Graphics.SizeInt32(1120, 760));
 
@@ -88,6 +99,7 @@ public sealed partial class MainWindow : Window
         };
 
         RootFrame.Navigate(typeof(MainPage));
+        AgentDockLog.Write("MainWindow RootFrame navigated");
         Log("MainWindow initialized");
     }
 

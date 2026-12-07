@@ -18,10 +18,15 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
+        Application.Current.UnhandledException += (_, e) =>
+            AgentDockLog.Write($"UnhandledException: {e.Message}\n{e.Exception}");
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+            AgentDockLog.Write($"AppDomain.UnhandledException: {e.ExceptionObject}");
     }
 
     protected override async void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
     {
+        AgentDockLog.Write($"OnLaunched begin (packaged={ShortcutManager.IsPackaged})");
         _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
         _instanceMutex = new Mutex(true, @"Local\AgentDock.App", out var createdNew);
         if (!createdNew)
@@ -36,11 +41,13 @@ public partial class App : Application
         StartShowUiListener();
 
         var autostartLaunch = IsAutostartLaunch();
+        AgentDockLog.Write($"OnLaunched autostartLaunch={autostartLaunch}");
         try
         {
             if (AppSettings.Instance.RunLocalService)
             {
                 await LocalServiceLauncher.EnsureRunningAsync();
+                AgentDockLog.Write("OnLaunched service ready");
             }
         }
         catch (Exception ex)
@@ -49,12 +56,14 @@ public partial class App : Application
         }
 
         Client = new AgentDockClient();
+        AgentDockLog.Write("OnLaunched creating MainWindow");
         _window = new MainWindow();
         _window.Activate();
 
         var showMainWindow = autostartLaunch
             ? AppSettings.Instance.LaunchMainWindowOnAutostart || HasShowUiFlag()
             : AppSettings.Instance.LaunchMainWindow || HasShowUiFlag();
+        AgentDockLog.Write($"OnLaunched MainWindow activated, show={showMainWindow}");
         if (!showMainWindow)
         {
             _window.AppWindow.Hide();

@@ -62,12 +62,24 @@ Copy-Item (Join-Path $root "src\AgentDock.App\Package.appxmanifest") $appPublish
 New-Item -ItemType Directory -Force -Path (Join-Path $appPublish "Assets") | Out-Null
 Copy-Item (Join-Path $root "src\AgentDock.App\Assets\*") (Join-Path $appPublish "Assets") -Recurse -Force
 
-# 4. 生成开发签名证书（Publisher 与清单一致）
+# 3.1 用构建期生成的完整 PRI 作为包的 resources.pri（含 XamlTypeInfo 与全部 ms-appx 资源候选）
+$priSource = Join-Path $appPublish "AgentDock.App.pri"
+if (Test-Path $priSource) {
+    Copy-Item $priSource (Join-Path $appPublish "resources.pri") -Force
+} else {
+    throw "发布布局缺少 AgentDock.App.pri，无法生成 resources.pri"
+}
+
+# 4. 生成/复用开发签名证书（Publisher 与清单一致；证书存在则复用，避免签名变化）
 $certPath = Join-Path $artifacts "AgentDock.cer"
 $pfxPath = Join-Path $artifacts "AgentDock.pfx"
-Invoke-Step "生成签名证书 ($Publisher)" {
-    winapp cert generate --publisher $Publisher --output $pfxPath `
-        --password $CertificatePassword --export-cer --if-exists overwrite
+if (-not (Test-Path $pfxPath)) {
+    Invoke-Step "生成签名证书 ($Publisher)" {
+        winapp cert generate --publisher $Publisher --output $pfxPath `
+            --password $CertificatePassword --export-cer
+    }
+} else {
+    Write-Host "== 复用现有签名证书 $pfxPath"
 }
 
 # 5. 打包并签名 MSIX（.NET 与 WinAppSDK 运行时已由发布步骤全部放入布局，无需 winapp 再注入）
@@ -76,6 +88,7 @@ Invoke-Step "打包并签名 MSIX" {
     winapp package $appPublish `
         --manifest (Join-Path $appPublish "Package.appxmanifest") `
         --exe AgentDock.App.exe `
+        --skip-pri `
         --cert $pfxPath --cert-password $CertificatePassword `
         --output $msixPath `
         -v
