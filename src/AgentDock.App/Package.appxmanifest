@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
+  xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 uap5 uap10 desktop rescap">
+
+  <Identity
+    Name="AgentDock"
+    Publisher="CN=AgentDock"
+    Version="1.0.0.0" />
+
+  <Properties>
+    <DisplayName>AgentDock</DisplayName>
+    <PublisherDisplayName>AgentDock</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26200.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us"/>
+    <Resource Language="zh-Hans"/>
+  </Resources>
+
+  <Applications>
+    <Application Id="AgentDock"
+      Executable="AgentDock.App.exe"
+      EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="AgentDock"
+        Description="AgentDock 本地多 Agent 调度中枢"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\MedTile.png"
+        Square44x44Logo="Assets\AppList.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\WideTile.png" />
+      </uap:VisualElements>
+
+      <Extensions>
+        <!-- 允许命令行通过 AgentDock.exe 启动打包后的应用 -->
+        <uap5:Extension Category="windows.appExecutionAlias"
+          Executable="AgentDock.App.exe"
+          EntryPoint="Windows.FullTrustApplication">
+          <uap5:AppExecutionAlias>
+            <uap5:ExecutionAlias Alias="AgentDock.exe" />
+          </uap5:AppExecutionAlias>
+        </uap5:Extension>
+
+        <!-- 开机自启动：设置 > 应用 > 启动 中可开关 -->
+        <uap5:Extension Category="windows.startupTask"
+          Executable="AgentDock.App.exe"
+          EntryPoint="Windows.FullTrustApplication">
+          <uap5:StartupTask
+            TaskId="AgentDockAutostart"
+            Enabled="false"
+            DisplayName="AgentDock 开机自启动" />
+        </uap5:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

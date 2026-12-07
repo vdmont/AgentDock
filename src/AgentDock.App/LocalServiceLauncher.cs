@@ -17,18 +17,34 @@ internal static class LocalServiceLauncher
             return;
         }
 
-        var serviceDll = FindServiceDll()
-            ?? throw new FileNotFoundException("找不到 AgentDock.Service.dll。请先构建解决方案或使用 Start-AgentDock.cmd。");
-        var serviceDirectory = Path.GetDirectoryName(serviceDll)!;
-        var startInfo = new ProcessStartInfo("dotnet")
+        var serviceExecutable = FindServiceExecutable()
+            ?? throw new FileNotFoundException("找不到 AgentDock.Service。请先构建解决方案或运行发布脚本。");
+        var serviceDirectory = Path.GetDirectoryName(serviceExecutable)!;
+        ProcessStartInfo startInfo;
+        if (Path.GetExtension(serviceExecutable).Equals(".exe", StringComparison.OrdinalIgnoreCase))
         {
-            WorkingDirectory = serviceDirectory,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true
-        };
-        startInfo.ArgumentList.Add(serviceDll);
+            // 发布包内的自包含服务，直接启动，不依赖机器上的 dotnet 运行时。
+            startInfo = new ProcessStartInfo(serviceExecutable)
+            {
+                WorkingDirectory = serviceDirectory,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+        }
+        else
+        {
+            startInfo = new ProcessStartInfo("dotnet")
+            {
+                WorkingDirectory = serviceDirectory,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            startInfo.ArgumentList.Add(serviceExecutable);
+        }
 
         _serviceProcess = Process.Start(startInfo) ?? throw new InvalidOperationException("无法启动 AgentDock 本地服务。");
         _serviceProcess.OutputDataReceived += (_, args) => WriteLog(args.Data);
@@ -67,12 +83,25 @@ internal static class LocalServiceLauncher
         }
     }
 
-    private static string? FindServiceDll()
+    private static string? FindServiceExecutable()
     {
         var configured = Environment.GetEnvironmentVariable("AGENTDOCK_SERVICE_DLL");
         if (!string.IsNullOrWhiteSpace(configured) && File.Exists(configured))
         {
             return configured;
+        }
+
+        foreach (var directory in new[]
+                 {
+                     AppContext.BaseDirectory,
+                     Path.Combine(AppContext.BaseDirectory, "service")
+                 })
+        {
+            var serviceExe = Path.Combine(directory, "AgentDock.Service.exe");
+            if (File.Exists(serviceExe))
+            {
+                return serviceExe;
+            }
         }
 
         var local = Path.Combine(AppContext.BaseDirectory, "AgentDock.Service.dll");

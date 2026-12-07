@@ -91,7 +91,7 @@ public sealed partial class MainWindow : Window
         Log("MainWindow initialized");
     }
 
-    private void ShowMainWindow()
+    public void ShowMainWindow()
     {
         AppWindow.Show();
         Activate();

@@ -319,6 +319,11 @@ public sealed partial class MainPage : Page
         }
     }
 
+    private void SettingsButton_Click(object sender, RoutedEventArgs e)
+    {
+        Frame?.Navigate(typeof(SettingsPage));
+    }
+
     private async void RefreshButton_Click(object sender, RoutedEventArgs e)
     {
         try

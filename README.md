@@ -15,7 +15,7 @@ AgentDock **不内置或探测任何具体 Agent 的私有安装路径，也不�
 - 明确完成判定：非空总结 + 真实文件变更；只读任务需显式允许无变更
 - WinUI 3 可滚动 Agent 列表、SVG 状态角标和纸飞机通信动画
 - Windows 托盘紧凑状态弹窗
-- 一键启动和当前用户开机自启动
+- MSIX 安装包：双击桌面图标打开主窗口，托盘弹窗自动启动；一键启动与开机自启动在设置中调整
 
 ## 解决方案结构
 
@@ -26,33 +26,37 @@ AgentDock **不内置或探测任何具体 Agent 的私有安装路径，也不�
 - `connector`：通用 Node.js 连接器运行时、MCP 桥接与 Agent 薄适配器
 - `tests/AgentDock.Tests`：单元测试与协议测试
 
-## 一键启动
+## 安装与使用（MSIX）
 
-双击根目录：
+AgentDock 以 MSIX 软件包发布。从 [GitHub Releases](https://github.com/vdmont/AgentDock/releases) 下载 `AgentDock.msix` 与对应的 `AgentDock.cer`：
 
-```text
-AgentDock.cmd
+```powershell
+# 首次安装前，信任发布证书（本地计算机 > 受信任的人）
+certutil -addstore -f "TRUSTEDPEOPLE" AgentDock.cer
+
+# 安装
+Add-AppxPackage .\AgentDock.msix
 ```
 
-启动器会按需构建解决方案、启动托盘程序；托盘程序会自动拉起本地服务。服务只监听：
+也可以直接双击 `.msix` 按向导安装。安装完成后：
 
-```text
-http://127.0.0.1:18765
-```
+- 桌面出现 **AgentDock** 图标，双击即打开主窗口；
+- 右下角托盘弹窗随之启动，左键托盘图标可随时查看紧凑状态；
+- 本地服务（只监听 `http://127.0.0.1:18765`）随应用自动拉起，无需任何脚本。
 
-### 开机自启动
+### 主界面设置
 
-双击：
+打开主窗口 → 右上角 **设置**：
 
-```text
-Install-Startup.cmd
-```
+| 选项 | 说明 |
+| --- | --- |
+| 启动时自动拉起本地服务 | 即“一键启动”；关闭后 AgentDock 只作为界面运行 |
+| 启动 AgentDock 时打开主窗口 | 关闭后双击图标只驻留托盘 |
+| 开机自启动 | 打包后走 MSIX StartupTask，也可在 系统 设置 > 应用 > 启动 中开关 |
+| 开机自启动时打开主窗口 | 默认关闭：开机后只驻留托盘 |
+| 桌面快捷方式 | 创建 / 移除桌面图标 |
 
-卸载开机自启动：
-
-```text
-Uninstall-Startup.cmd
-```
+这些选项取代了旧版 `AgentDock.cmd`、`Install-Startup.cmd` 等脚本；脚本仅保留给开发模式使用。
 
 ### 开发模式
 
@@ -151,6 +155,12 @@ SQLite 数据库：
 
 ```text
 %LOCALAPPDATA%\AgentDock\worktrees\<task-id>
+```
+
+打包（MSIX）运行时，以上路径由 Windows 重定向到包私有数据目录：
+
+```text
+%LOCALAPPDATA%\Packages\AgentDock_<发布者哈希>\LocalCache\Local\AgentDock
 ```
 
 ## 安全说明

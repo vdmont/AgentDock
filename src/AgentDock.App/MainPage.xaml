@@ -28,6 +28,7 @@
                 </StackPanel>
             </StackPanel>
             <Grid />
+            <Button x:Name="SettingsButton" Content="设置" Click="SettingsButton_Click" VerticalAlignment="Center" />
             <Button x:Name="RefreshButton" Content="刷新" Click="RefreshButton_Click" VerticalAlignment="Center" />
         </StackPanel>
 
