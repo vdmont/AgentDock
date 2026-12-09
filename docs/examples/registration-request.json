@@ -5,6 +5,7 @@
     "kind": "desktop",
     "avatarGlyph": "MA",
     "accentHex": "#6366F1",
+    "iconUrl": "https://127.0.0.1:8443/icon.png",
     "capabilities": {
       "canLead": true,
       "canCode": true,

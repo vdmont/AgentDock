@@ -47,11 +47,12 @@ public sealed partial class MainWindow : Window
                 };
                 statusControl.CloseRequested += () => args.Flyout?.Hide();
 
+                // 不再覆盖 FlyoutPresenter 样式：保留系统默认的丙烯酸背景、圆角与描边，
+                // 与 Windows 快速设置等自带托盘弹窗观感一致。
                 var flyout = new Flyout
                 {
                     Content = statusControl,
-                    ShowMode = FlyoutShowMode.Transient,
-                    FlyoutPresenterStyle = CreateFlyoutPresenterStyle()
+                    ShowMode = FlyoutShowMode.Transient
                 };
                 flyout.Opened += (_, _) => Log("Tray flyout opened");
                 flyout.Closed += (_, _) => Log("Tray flyout closed");
@@ -122,12 +123,4 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private static Style CreateFlyoutPresenterStyle()
-    {
-        var style = new Style(typeof(FlyoutPresenter));
-        style.Setters.Add(new Setter(FlyoutPresenter.PaddingProperty, new Thickness(0)));
-        style.Setters.Add(new Setter(FlyoutPresenter.BackgroundProperty, new SolidColorBrush(Windows.UI.Color.FromArgb(0, 0, 0, 0))));
-        style.Setters.Add(new Setter(FlyoutPresenter.BorderThicknessProperty, new Thickness(0)));
-        return style;
-    }
 }

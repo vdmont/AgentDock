@@ -14,6 +14,7 @@ public sealed partial class TrayStatusControl : UserControl
 {
     private readonly AgentDockClient _client;
     private readonly Dictionary<string, AgentViewModel> _agents = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, FrameworkElement> _nodes = new(StringComparer.OrdinalIgnoreCase);
     private bool _isLoaded;
 
     public event Action? OpenFullPanelRequested;
@@ -128,6 +129,7 @@ public sealed partial class TrayStatusControl : UserControl
     private void RebuildAgents()
     {
         AgentPanel.Children.Clear();
+        _nodes.Clear();
         if (_agents.Count == 0)
         {
             AgentPanel.Children.Add(new TextBlock
@@ -141,8 +143,34 @@ public sealed partial class TrayStatusControl : UserControl
 
         foreach (var agent in _agents.Values.OrderBy(x => x.Info.DisplayName))
         {
-            AgentPanel.Children.Add(CreateAgentRow(agent));
+            var row = CreateAgentRow(agent);
+            _nodes[agent.Info.Id] = row;
+            AgentPanel.Children.Add(row);
+            _ = LoadAgentIconAsync(agent);
         }
+    }
+
+    /// <summary>异步加载 Agent 注册的图标；未提供或失败时保持字母头像。</summary>
+    private async Task LoadAgentIconAsync(AgentViewModel agent)
+    {
+        var iconUrl = agent.Info.IconUrl;
+        if (string.IsNullOrWhiteSpace(iconUrl))
+        {
+            return;
+        }
+
+        var source = await AgentIconCache.GetAsync(iconUrl);
+        if (source is null
+            || !_nodes.TryGetValue(agent.Info.Id, out var row)
+            || row.Tag is not AgentRowState rowState
+            || !string.Equals(rowState.LatestInfo.IconUrl, iconUrl, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        rowState.IconImage.Source = source;
+        rowState.IconImage.Visibility = Visibility.Visible;
+        rowState.LetterAvatar.Visibility = Visibility.Collapsed;
     }
 
     private FrameworkElement CreateAgentRow(AgentViewModel agent)
@@ -176,7 +204,15 @@ public sealed partial class TrayStatusControl : UserControl
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
         };
-        circle.Child = glyph;
+        var iconImage = new Image
+        {
+            Width = 26,
+            Height = 26,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            Visibility = Visibility.Collapsed
+        };
+        circle.Child = new Grid { Children = { glyph, iconImage } };
         avatar.Children.Add(circle);
         var badge = CreateStatusBadge(agent.State.Status);
         badge.Width = 20;
@@ -212,11 +248,20 @@ public sealed partial class TrayStatusControl : UserControl
         Grid.SetColumn(textPanel, 1);
         row.Children.Add(textPanel);
 
+        row.Tag = new AgentRowState { LatestInfo = agent.Info, LetterAvatar = glyph, IconImage = iconImage };
+
         ToolTipService.SetToolTip(row, new ToolTip
         {
             Content = $"{agent.Info.DisplayName}\n{agent.StatusText}\n{agent.State.Activity ?? "当前没有正在执行的任务。"}"
         });
         return row;
+    }
+
+    private sealed class AgentRowState
+    {
+        public AgentInfo LatestInfo { get; init; } = null!;
+        public TextBlock LetterAvatar { get; init; } = null!;
+        public Image IconImage { get; init; } = null!;
     }
 
     private void RebuildMessages(IReadOnlyCollection<AgentMessage> messages)

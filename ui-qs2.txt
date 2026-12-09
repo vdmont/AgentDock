@@ -1,0 +1,5 @@
+pn-4c7b Pane (0,0 1x1)
+
+Found 1 elements (--depth 4). Use the first token as selector, e.g.: winapp ui 
+click pn-4c7b -a <app>
+Use -i to only show interactive elements.

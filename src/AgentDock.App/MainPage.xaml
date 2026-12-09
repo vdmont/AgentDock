@@ -13,7 +13,6 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <StackPanel Orientation="Horizontal" Spacing="12">
@@ -43,7 +42,6 @@
                     <ScrollViewer x:Name="AgentScrollViewer" VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel x:Name="AgentListPanel" Spacing="8" />
                     </ScrollViewer>
-                    <Canvas x:Name="AnimationCanvas" IsHitTestVisible="False" />
                     <TextBlock x:Name="EmptyHint" Text="等待 Agent 注册…" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Grid>
             </Border>
@@ -68,27 +66,5 @@
                 </Grid>
             </Border>
         </Grid>
-
-        <Border Grid.Row="2" CornerRadius="18" Background="{ThemeResource LayerFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" Padding="16">
-            <Grid ColumnSpacing="12" RowSpacing="10">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="170" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="72" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-
-                <ComboBox x:Name="LeaderComboBox" Grid.Column="0" Grid.Row="0" HorizontalAlignment="Stretch" DisplayMemberPath="Info.DisplayName" SelectedValuePath="Info.Id" PlaceholderText="选择主 Agent" SelectionChanged="LeaderComboBox_SelectionChanged" />
-                <TextBox x:Name="RepositoryTextBox" Grid.Column="1" Grid.Row="0" PlaceholderText="Git 仓库路径，例如 D:\Code\MyProject" />
-                <Button x:Name="SubmitButton" Grid.Column="2" Grid.Row="0" Content="开始任务" Style="{StaticResource AccentButtonStyle}" Click="SubmitButton_Click" />
-
-                <TextBox x:Name="PromptTextBox" Grid.Column="0" Grid.ColumnSpan="3" Grid.Row="1" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="描述你想完成的任务。主 Agent 会自行判断是否需要调用其他 Agent。" />
-                <CheckBox x:Name="AllowNoChangesCheckBox" Grid.Column="0" Grid.ColumnSpan="3" Grid.Row="2" Content="允许无文件变更（分析、审查或只读任务）" />
-            </Grid>
-        </Border>
     </Grid>
 </Page>

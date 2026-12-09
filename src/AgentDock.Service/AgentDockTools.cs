@@ -31,6 +31,7 @@ public sealed class AgentDockTools
         [Description("Agent 类型，例如 desktop、cli、ide-plugin。")] string kind,
         [Description("头像文字标识。")] string avatarGlyph,
         [Description("六位十六进制强调色。")] string accentHex,
+        [Description("可选：Agent 图标地址（http/https/file 绝对地址，建议 256px 以上 PNG/ICO）。")] string? iconUrl = null,
         [Description("本机 HTTP/HTTPS 回环任务回调地址；可与离线启动规格二选一。")] string? callbackUrl = null,
         [Description("是否可担任主 Agent。")] bool canLead = true,
         [Description("是否可编写代码。")] bool canCode = true,
@@ -52,7 +53,8 @@ public sealed class AgentDockTools
             kind,
             avatarGlyph,
             accentHex,
-            new AgentCapabilities(canLead, canCode, canReview, canUseTools, supportsStreaming, supportsApproval));
+            new AgentCapabilities(canLead, canCode, canReview, canUseTools, supportsStreaming, supportsApproval),
+            string.IsNullOrWhiteSpace(iconUrl) ? null : iconUrl);
         var launch = string.IsNullOrWhiteSpace(launchCommand)
             ? null
             : new AgentLaunchSpec(

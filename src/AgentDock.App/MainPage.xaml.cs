@@ -2,15 +2,16 @@ using AgentDock.Core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Media.Imaging;
-using Windows.Foundation;
 using Color = Windows.UI.Color;
 using ColorHelper = Microsoft.UI.ColorHelper;
 using Colors = Microsoft.UI.Colors;
 
 namespace AgentDock_App;
 
+/// <summary>
+/// 主界面：监控塔台视图。只展示 Agent 状态与活动流，不再承载任务派发表单。
+/// </summary>
 public sealed partial class MainPage : Page
 {
     private readonly AgentDockClient _client;
@@ -68,7 +69,6 @@ public sealed partial class MainPage : Page
         if (_agents.Remove(agentId))
         {
             RebuildAgents();
-            RefreshLeaderCombo();
         }
     });
 
@@ -83,7 +83,6 @@ public sealed partial class MainPage : Page
                 _agents[pair.Key] = pair.Value;
             }
             RebuildAgents();
-            RefreshLeaderCombo();
             RebuildMessages(_client.CurrentMessages);
             _messageCount = _client.CurrentMessages.Count;
             MessageCountText.Text = $"{_messageCount} 条消息";
@@ -100,6 +99,7 @@ public sealed partial class MainPage : Page
         if (_agents.TryGetValue(info.Id, out var existing))
         {
             existing.UpdateInfo(info);
+            RebuildAgents();
         }
         else
         {
@@ -108,9 +108,8 @@ public sealed partial class MainPage : Page
                 AgentId = info.Id,
                 Status = info.IsAvailable ? AgentStatus.Idle : AgentStatus.Offline
             });
+            RebuildAgents();
         }
-        RebuildAgents();
-        RefreshLeaderCombo();
     }
 
     private void ApplyAgentState(AgentState state)
@@ -128,22 +127,6 @@ public sealed partial class MainPage : Page
         ConnectionDot.Fill = new SolidColorBrush(connected ? ColorHelper.FromArgb(255, 34, 197, 94) : ColorHelper.FromArgb(255, 148, 163, 184));
     }
 
-    private void RefreshLeaderCombo()
-    {
-        var selectedId = LeaderComboBox.SelectedValue as string;
-        LeaderComboBox.ItemsSource = _agents.Values
-            .Where(x => (x.IsAvailable || x.Info.CanLaunchOffline) && x.Info.Capabilities.CanLead)
-            .ToArray();
-        if (selectedId is not null && _agents.Values.Any(x => x.Info.Id == selectedId && (x.IsAvailable || x.Info.CanLaunchOffline)))
-        {
-            LeaderComboBox.SelectedValue = selectedId;
-        }
-        else
-        {
-            LeaderComboBox.SelectedIndex = LeaderComboBox.Items.Count > 0 ? 0 : -1;
-        }
-    }
-
     private void RebuildAgents()
     {
         AgentListPanel.Children.Clear();
@@ -154,9 +137,33 @@ public sealed partial class MainPage : Page
             var row = CreateAgentRow(agent);
             _nodes[agent.Info.Id] = row;
             AgentListPanel.Children.Add(row);
+            _ = LoadAgentIconAsync(agent);
         }
 
         EmptyHint.Visibility = _agents.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>异步加载 Agent 注册的图标；未提供或加载失败时保持字母头像。</summary>
+    private async Task LoadAgentIconAsync(AgentViewModel agent)
+    {
+        var iconUrl = agent.Info.IconUrl;
+        if (string.IsNullOrWhiteSpace(iconUrl))
+        {
+            return;
+        }
+
+        var source = await AgentIconCache.GetAsync(iconUrl);
+        if (source is null
+            || !_nodes.TryGetValue(agent.Info.Id, out var row)
+            || row.Tag is not AgentRowState rowState
+            || !string.Equals(rowState.LatestInfo.IconUrl, iconUrl, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        rowState.IconImage.Source = source;
+        rowState.IconImage.Visibility = Visibility.Visible;
+        rowState.LetterAvatar.Visibility = Visibility.Collapsed;
     }
 
     private Border CreateAgentRow(AgentViewModel agent)
@@ -200,7 +207,15 @@ public sealed partial class MainPage : Page
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
         };
-        circle.Child = glyph;
+        var iconImage = new Image
+        {
+            Width = 32,
+            Height = 32,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            Visibility = Visibility.Collapsed
+        };
+        circle.Child = new Grid { Children = { glyph, iconImage } };
         avatar.Children.Add(circle);
         var badge = CreateStatusBadge(agent.State.Status);
         badge.Width = 20;
@@ -245,8 +260,16 @@ public sealed partial class MainPage : Page
         grid.Children.Add(textPanel);
 
         row.Child = grid;
+        row.Tag = new AgentRowState { LatestInfo = agent.Info, LetterAvatar = glyph, IconImage = iconImage };
         ToolTipService.SetToolTip(row, BuildToolTip(agent));
         return row;
+    }
+
+    private sealed class AgentRowState
+    {
+        public AgentInfo LatestInfo { get; init; } = null!;
+        public TextBlock LetterAvatar { get; init; } = null!;
+        public Image IconImage { get; init; } = null!;
     }
 
     private ToolTip BuildToolTip(AgentViewModel agent)
@@ -311,19 +334,6 @@ public sealed partial class MainPage : Page
         return border;
     }
 
-    private void LeaderComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (LeaderComboBox.SelectedItem is AgentViewModel agent)
-        {
-            PromptTextBox.PlaceholderText = $"描述你想完成的任务。{agent.Info.DisplayName} 将作为主 Agent，自行判断是否调用其他 Agent。";
-        }
-    }
-
-    private void SettingsButton_Click(object sender, RoutedEventArgs e)
-    {
-        Frame?.Navigate(typeof(SettingsPage));
-    }
-
     private async void RefreshButton_Click(object sender, RoutedEventArgs e)
     {
         try
@@ -335,7 +345,6 @@ public sealed partial class MainPage : Page
                 _agents[pair.Key] = pair.Value;
             }
             RebuildAgents();
-            RefreshLeaderCombo();
             RebuildMessages(_client.CurrentMessages);
             SetConnection("已刷新", true);
         }
@@ -343,39 +352,6 @@ public sealed partial class MainPage : Page
         {
             SetConnection("刷新失败", false);
             AddMessage(new AgentMessage(Guid.NewGuid().ToString("N"), "system", "user", AgentMessageKind.System, ex.Message, DateTimeOffset.UtcNow));
-        }
-    }
-
-    private async void SubmitButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (LeaderComboBox.SelectedValue is not string leaderId)
-        {
-            return;
-        }
-
-        var repository = RepositoryTextBox.Text.Trim();
-        var prompt = PromptTextBox.Text.Trim();
-        if (string.IsNullOrWhiteSpace(repository) || string.IsNullOrWhiteSpace(prompt))
-        {
-            AddMessage(new AgentMessage(Guid.NewGuid().ToString("N"), "system", "user", AgentMessageKind.System, "请填写 Git 仓库路径和任务描述。", DateTimeOffset.UtcNow));
-            return;
-        }
-
-        SubmitButton.IsEnabled = false;
-        try
-        {
-            var task = await _client.SubmitTaskAsync(leaderId, prompt, repository, AllowNoChangesCheckBox.IsChecked == true);
-            AddMessage(new AgentMessage(Guid.NewGuid().ToString("N"), "user", leaderId, AgentMessageKind.Task, prompt, DateTimeOffset.UtcNow, task.Id));
-            PromptTextBox.Text = string.Empty;
-            SetConnection($"任务已创建：{task.Title}", true);
-        }
-        catch (Exception ex)
-        {
-            AddMessage(new AgentMessage(Guid.NewGuid().ToString("N"), "system", "user", AgentMessageKind.System, ex.Message, DateTimeOffset.UtcNow));
-        }
-        finally
-        {
-            SubmitButton.IsEnabled = true;
         }
     }
 
@@ -418,11 +394,6 @@ public sealed partial class MainPage : Page
         {
             MessagePanel.Children.RemoveAt(MessagePanel.Children.Count - 1);
         }
-
-        if (message.FromAgentId != "user" && message.ToAgentId != "user")
-        {
-            _ = AnimateMessageAsync(message.FromAgentId, message.ToAgentId);
-        }
     }
 
     private void RebuildMessages(IReadOnlyCollection<AgentMessage> messages)
@@ -436,64 +407,9 @@ public sealed partial class MainPage : Page
         MessageCountText.Text = $"{_messageCount} 条消息";
     }
 
-    private async Task AnimateMessageAsync(string fromAgentId, string toAgentId)
+    private void SettingsButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!_nodes.TryGetValue(fromAgentId, out var fromNode) || !_nodes.TryGetValue(toAgentId, out var toNode))
-        {
-            return;
-        }
-        if (fromNode.ActualWidth <= 0 || fromNode.ActualHeight <= 0 || toNode.ActualWidth <= 0 || toNode.ActualHeight <= 0)
-        {
-            return;
-        }
-
-        var start = fromNode.TransformToVisual(AnimationCanvas).TransformPoint(new Point(fromNode.ActualWidth / 2, fromNode.ActualHeight / 2));
-        var end = toNode.TransformToVisual(AnimationCanvas).TransformPoint(new Point(toNode.ActualWidth / 2, toNode.ActualHeight / 2));
-        if (start.X < 0 || start.Y < 0 || end.X < 0 || end.Y < 0
-            || start.X > AnimationCanvas.ActualWidth || start.Y > AnimationCanvas.ActualHeight
-            || end.X > AnimationCanvas.ActualWidth || end.Y > AnimationCanvas.ActualHeight)
-        {
-            return;
-        }
-
-        var plane = new Image
-        {
-            Width = 28,
-            Height = 28,
-            Source = new SvgImageSource(new Uri("ms-appx:///Assets/paper-plane.svg")),
-            Rotation = 35
-        };
-        Canvas.SetLeft(plane, start.X - 14);
-        Canvas.SetTop(plane, start.Y - 14);
-        AnimationCanvas.Children.Add(plane);
-
-        var storyboard = new Storyboard();
-        var leftAnimation = new DoubleAnimation
-        {
-            From = start.X - 14,
-            To = end.X - 14,
-            Duration = new Duration(TimeSpan.FromMilliseconds(850)),
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut },
-            EnableDependentAnimation = true
-        };
-        var topAnimation = new DoubleAnimation
-        {
-            From = start.Y - 14,
-            To = end.Y - 14,
-            Duration = new Duration(TimeSpan.FromMilliseconds(850)),
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut },
-            EnableDependentAnimation = true
-        };
-        Storyboard.SetTarget(leftAnimation, plane);
-        Storyboard.SetTargetProperty(leftAnimation, "(Canvas.Left)");
-        Storyboard.SetTarget(topAnimation, plane);
-        Storyboard.SetTargetProperty(topAnimation, "(Canvas.Top)");
-        storyboard.Children.Add(leftAnimation);
-        storyboard.Children.Add(topAnimation);
-        storyboard.Completed += (_, _) => AnimationCanvas.Children.Remove(plane);
-        storyboard.Begin();
-        await Task.Delay(900);
-        AnimationCanvas.Children.Remove(plane);
+        Frame?.Navigate(typeof(SettingsPage));
     }
 
     private static Color ParseColor(string hex)

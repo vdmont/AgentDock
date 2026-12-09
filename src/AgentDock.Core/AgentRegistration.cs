@@ -75,6 +75,12 @@ public static class AgentRegistrationPolicy
         {
             throw new InvalidOperationException("Agent 强调色必须是六位十六进制颜色值。");
         }
+        if (agent.IconUrl is not null
+            && (!Uri.TryCreate(agent.IconUrl, UriKind.Absolute, out var iconUri)
+                || (iconUri.Scheme != Uri.UriSchemeHttp && iconUri.Scheme != Uri.UriSchemeHttps && iconUri.Scheme != Uri.UriSchemeFile)))
+        {
+            throw new InvalidOperationException("Agent 图标必须是 http(s) 或 file 绝对地址。");
+        }
         if (string.IsNullOrWhiteSpace(request.CallbackUrl) && request.Launch is null)
         {
             throw new InvalidOperationException("注册时必须提供任务回调地址或离线启动规格。");

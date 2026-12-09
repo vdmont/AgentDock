@@ -22,6 +22,8 @@ const connector = new AgentDockConnector({
     kind: process.env.AGENTDOCK_AGENT_KIND || "codex-cli-connector",
     avatarGlyph: process.env.AGENTDOCK_AGENT_AVATAR || "CX",
     accentHex: process.env.AGENTDOCK_AGENT_ACCENT || "#10A37F",
+    iconUrl: process.env.AGENTDOCK_AGENT_ICON
+      || new URL("codex-icon.png", `file://${HERE.replaceAll("\\", "/")}/`).toString(),
     capabilities: {
       canLead: true,
       canCode: true,

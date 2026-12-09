@@ -13,7 +13,7 @@
   <Identity
     Name="AgentDock"
     Publisher="CN=AgentDock"
-    Version="1.0.0.0" />
+    Version="1.0.1.0" />
 
   <Properties>
     <DisplayName>AgentDock</DisplayName>

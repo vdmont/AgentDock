@@ -41,6 +41,11 @@
         "homepage": {
           "type": "string",
           "minLength": 1
+        },
+        "icon": {
+          "type": "string",
+          "description": "Agent 图标来源：http(s)/file 绝对地址或本地相对路径，注册时映射为 AgentInfo.IconUrl；未提供时 UI 使用字母头像。",
+          "minLength": 1
         }
       }
     },

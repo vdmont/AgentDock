@@ -6,7 +6,7 @@
     <RootNamespace>AgentDock_App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon Condition="Exists('Assets\AppIcon.ico')">Assets\AppIcon.ico</ApplicationIcon>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Platforms>x86;x64;ARM64</Platforms>
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-$([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString().ToLowerInvariant())</RuntimeIdentifier>
     <PublishProfile Condition="Exists('Properties\PublishProfiles\win-$(Platform).pubxml')">win-$(Platform).pubxml</PublishProfile>
@@ -25,7 +25,6 @@
     <Content Include="Assets\status-working.svg" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\status-question.svg" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\status-alert.svg" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="Assets\paper-plane.svg" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\*.png" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Package.appxmanifest" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Manifest Include="$(ApplicationManifest)" />

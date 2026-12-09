@@ -52,6 +52,7 @@
     "protocolVersion": 2,
     "stability": "stable",
     "serverName": "agentdock-local",
+    "iconUrl": "%LOCALAPPDATA%\\AgentDock\\icons\\codex.png",
     "callbackPort": "assigned-at-runtime"
   }
 }

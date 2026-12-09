@@ -98,6 +98,7 @@ X-AgentDock-Token: <token>
     "kind": "desktop",
     "avatarGlyph": "MA",
     "accentHex": "#6366F1",
+    "iconUrl": "https://127.0.0.1:8443/icon.png",
     "capabilities": {
       "canLead": true,
       "canCode": true,
@@ -117,6 +118,7 @@ X-AgentDock-Token: <token>
 
 - Agent ID：小写字母、数字、点、下划线、连字符，长度 2–64。
 - 回调地址：本机 HTTP/HTTPS 回环地址。
+- `iconUrl` 可选：http/https/file 绝对地址，AgentDock 界面与托盘弹窗显示该图标；未提供或加载失败时回退字母头像。
 - 心跳间隔：5–300 秒。
 - 执行超时：30–86400 秒。
 

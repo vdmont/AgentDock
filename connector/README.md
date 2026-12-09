@@ -44,6 +44,9 @@ const connector = new AgentDockConnector({
     kind: "cli",
     avatarGlyph: "MA",
     accentHex: "#6366F1",
+    // 可选：图标地址（http/https/file 绝对地址）。
+    // AgentDock 主界面与托盘弹窗会显示该图标；未提供或加载失败时回退字母头像。
+    iconUrl: "https://127.0.0.1:8443/icon.png",
     capabilities: {
       canLead: true,
       canCode: true,

@@ -53,6 +53,7 @@
     "direction": "agent-as-remote-connector",
     "avatarGlyph": "MC",
     "accentHex": "#FF5A5F",
+    "iconUrl": "%LOCALAPPDATA%\\AgentDock\\icons\\mcode.png",
     "callbackPort": "ephemeral",
     "notes": "协议 3：回调地址端口为 0（由系统分配临时端口），避免与上一个会话残留实例抢端口；连接器每 30 秒用 MCP 的 agentdock_register 重新登记一次，既保证服务端保存 launch 启动规格，也保证服务端记录的回调地址指向一个活着的连接器实例；agent 段不允许 avatarGlyph/accentHex，故放在 metadata，由连接器映射进注册请求。"
   }

@@ -13,7 +13,7 @@ AgentDock **不内置或探测任何具体 Agent 的私有安装路径，也不�
 - MCP、HTTP API 和 SignalR 三种接入方式
 - 每个任务独立 Git worktree，子任务结果递归合并
 - 明确完成判定：非空总结 + 真实文件变更；只读任务需显式允许无变更
-- WinUI 3 可滚动 Agent 列表、SVG 状态角标和纸飞机通信动画
+- WinUI 3 可滚动 Agent 列表与 SVG 状态角标；已注册 Agent 自动显示注册图标
 - Windows 托盘紧凑状态弹窗
 - MSIX 安装包：双击桌面图标打开主窗口，托盘弹窗自动启动；一键启动与开机自启动在设置中调整
 
@@ -121,10 +121,11 @@ dotnet run --project src/AgentDock.App/AgentDock.App.csproj -- --show
 
 1. Agent 读取接入指南。
 2. 连接器声明 Agent ID、能力、回调地址或离线启动规格和心跳间隔。
-3. 调用 `POST /api/agents` 或 MCP `agentdock_register` 注册。
-4. 定期调用心跳接口保持在线；正常退出调用 `detach` 保留挂载历史。
-5. 在线时接收 AgentDock 派发的任务；离线时可由 AgentDock 使用已保存启动规格执行一次性任务。
-6. 调用进度、完成或失败接口回报真实结果。
+3. （可选）声明 `iconUrl`，AgentDock 主界面与托盘弹窗自动显示 Agent 图标。
+4. 调用 `POST /api/agents` 或 MCP `agentdock_register` 注册。
+5. 定期调用心跳接口保持在线；正常退出调用 `detach` 保留挂载历史。
+6. 在线时接收 AgentDock 派发的任务；离线时可由 AgentDock 使用已保存启动规格执行一次性任务。
+7. 调用进度、完成或失败接口回报真实结果。
 
 ## 完成判定
 
@@ -155,6 +156,12 @@ SQLite 数据库：
 
 ```text
 %LOCALAPPDATA%\AgentDock\worktrees\<task-id>
+```
+
+Agent 图标缓存：
+
+```text
+%LOCALAPPDATA%\AgentDock\icons
 ```
 
 打包（MSIX）运行时，以上路径由 Windows 重定向到包私有数据目录：

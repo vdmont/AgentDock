@@ -1,0 +1,17 @@
+Auto-selected HWND 133022 (largest) from 3 windows for 'ShellExperienceHost' — 
+pass -w 133022 to target this window explicitly.
+
+--- HWND 133022: "Unity 的跳转列表" (window, Windows.UI.Core.CoreWindow) ---
+pn-4c85 Pane (1273,1187 477x341)
+
+--- HWND 3344780: "新通知" (window, Windows.UI.Core.CoreWindow) ---
+win-4e73 Window [offscreen]
+
+--- HWND 133012: "Windows Shell Experience 主机" (window, 
+Windows.UI.Core.CoreWindow) ---
+pn-4c7b Pane (0,0 1x1)
+
+Found 3 elements (--depth 4). Use the first token as selector, e.g.: winapp ui 
+click pn-4c85 -a <app>
+Use -w <HWND> to target a specific window.
+Use -i to only show interactive elements.

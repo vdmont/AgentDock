@@ -1,4 +1,5 @@
-import { readFile, readdir, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -44,9 +45,39 @@ const logger = (message) => {
   if (DEBUG) process.stderr.write("[agentdock-mcode] " + message + "\n");
 };
 
+// metadata.iconUrl 支持环境变量展开（如 %LOCALAPPDATA%\\AgentDock\\icons\\mcode.png）；
+// 未配置且本地有默认图标文件时使用之，都没有则不传（UI 回退字母头像）。
+function resolveIconUrl(value) {
+  if (!value) return null;
+  const expanded = value.replace(/%([^%]+)%/g, (_, name) => process.env[name] || "");
+  if (/^[a-z][a-z0-9+.-]*:/i.test(expanded)) return expanded;
+  return "file:///" + path.resolve(expanded).replaceAll("\\", "/");
+}
+
 const manifest = JSON.parse(await readFile(MANIFEST_PATH, "utf8"));
 const metadata = manifest.metadata || {};
 const callback = manifest.callback || {};
+
+// 把仓库内置的 mcode 图标铺到 %LOCALAPPDATA%\AgentDock\icons\，
+// metadata.iconUrl 指向那里；已存在则不覆盖（允许用户换成自己的图标）。
+async function ensureBundledIcon() {
+  const source = path.join(HERE, "mcode-icon.png");
+  if (!existsSync(source)) return;
+  const base = process.env.LOCALAPPDATA;
+  if (!base) return;
+  try {
+    const targetDir = path.join(base, "AgentDock", "icons");
+    await mkdir(targetDir, { recursive: true });
+    const target = path.join(targetDir, "mcode.png");
+    if (!existsSync(target)) {
+      await copyFile(source, target);
+      logger("installed bundled icon -> " + target);
+    }
+  } catch (error) {
+    logger("icon install skipped: " + error.message);
+  }
+}
+await ensureBundledIcon();
 
 const defaultCapabilities = {
   canLead: true,
@@ -79,6 +110,7 @@ function specsFromManifest() {
     ...manifest.agent,
     avatarGlyph: metadata.avatarGlyph || "MC",
     accentHex: metadata.accentHex || "#FF5A5F",
+    iconUrl: resolveIconUrl(metadata.iconUrl),
     capabilities: manifest.capabilities || defaultCapabilities,
     runner: metadata.runner || null,
     callbackUrl: port ? "http://127.0.0.1:" + port + callbackPathOf(callback.url) : null,
@@ -158,6 +190,7 @@ function createConnector(spec, { registrationEnabled = true } = {}) {
       kind: spec.kind || "desktop",
       avatarGlyph: spec.avatarGlyph || "MC",
       accentHex: spec.accentHex || "#FF5A5F",
+      iconUrl: spec.iconUrl || null,
       capabilities: spec.capabilities,
     },
     adapter,
@@ -211,6 +244,7 @@ async function ensureLaunchRegistration(connector) {
         kind: connector.agent.kind,
         avatarGlyph: connector.agent.avatarGlyph,
         accentHex: connector.agent.accentHex,
+        iconUrl: connector.agent.iconUrl || null,
         callbackUrl: status.callbackUrl,
         canLead: connector.agent.capabilities.canLead,
         canCode: connector.agent.capabilities.canCode,

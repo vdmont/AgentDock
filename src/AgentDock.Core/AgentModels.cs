@@ -42,6 +42,7 @@ public sealed record AgentInfo(
     string AvatarGlyph,
     string AccentHex,
     AgentCapabilities Capabilities,
+    string? IconUrl = null,
     bool IsAvailable = true,
     bool CanLaunchOffline = false,
     DateTimeOffset? LastSeenAt = null);
