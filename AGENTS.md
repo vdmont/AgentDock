@@ -16,8 +16,7 @@ AgentDock：Windows 11 本地多 Agent 调度中枢（塔台）。WinUI 3 UI + A
 ## 快速命令
 
 - 构建：`dotnet build AgentDock.slnx -c Debug -nr:false -m:1 -p:UseSharedCompilation=false`
-- 测试（TEMP 必须指工作区，原因见 wiki/02）：
-  `dotnet test tests/AgentDock.Tests/AgentDock.Tests.csproj -c Debug --no-build`（22 个全过）
+- 测试（沙箱里 dotnet test 不可用）：`dotnet run --project tests/AgentDock.Tests.Runner -c Debug`（27 个全过，退出码=失败数）
 - 打包发布：`pwsh -File scripts/release-msix.ps1`（详见 wiki/02 第 3 节）
 - UI 验证：`winapp ui inspect/invoke/screenshot -a AgentDock.App`
 
