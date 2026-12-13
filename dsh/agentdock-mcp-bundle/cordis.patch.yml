@@ -6,7 +6,9 @@
         transport: stdio
         command: node
         args:
-          - C:/Users/Vale_de_Mont/Workspace/OpenSourceDev/AgentDock/tools/dsh-agentdock-bridge/server.mjs
-        cwd: C:/Users/Vale_de_Mont/Workspace/OpenSourceDev/AgentDock/tools/dsh-agentdock-bridge
+          - C:/Users/Vale_de_Mont/Workspace/OpenSourceDev/AgentDock/tools/bridge/server.mjs
+        cwd: C:/Users/Vale_de_Mont/Workspace/OpenSourceDev/AgentDock/tools/bridge
+        env:
+          AGENTDOCK_AGENTS: dsh-agentdock
         failOnStartupError: true
         startupTimeoutMs: 30000

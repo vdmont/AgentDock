@@ -21,7 +21,6 @@ def rounded_tile(size, radius_ratio=0.22):
     draw.rounded_rectangle([0, 0, size - 1, size - 1], radius=radius, fill=(15, 23, 42, 255))
     return canvas, draw
 
-
 def vertical_gradient(tile, top, bottom):
     """在圆角底板上叠加垂直渐变。"""
     size = tile.size[0]
@@ -211,25 +210,8 @@ def main():
         sizes=[(256, 256), (128, 128), (64, 64), (48, 48), (32, 32), (24, 24), (16, 16)])
     (assets / "AppIcon.svg").write_text(app_icon_svg(), encoding="utf-8")
 
-    codex = draw_letter_icon(
-        (13, 17, 23, 255), (16, 163, 127, 255),
-        [(0.30, 0.34, 0.52, 0.50), (0.52, 0.50, 0.34, 0.66)],
-        underscore=(0.58, 0.66, 0.74, 0.66))
-    codex.resize((256, 256), Image.LANCZOS).save(ROOT / "tools" / "codex-agentdock-mcp" / "codex-icon.png")
-
-    mcode = draw_letter_icon(
-        (24, 12, 14, 255), (255, 90, 95, 255),
-        [(0.26, 0.68, 0.26, 0.32), (0.26, 0.32, 0.50, 0.56), (0.50, 0.56, 0.74, 0.32), (0.74, 0.32, 0.74, 0.68)])
-    mcode.resize((256, 256), Image.LANCZOS).save(ROOT / "tools" / "mcode-agentdock-bridge" / "mcode-icon.png")
-
-    dsh = draw_dsh_icon()
-    dsh.resize((256, 256), Image.LANCZOS).save(ROOT / "tools" / "dsh-agentdock-bridge" / "dsh-icon.png")
-
     print("icons written:")
-    for p in [ico_path, assets / "AppIcon.svg",
-              ROOT / "tools" / "codex-agentdock-mcp" / "codex-icon.png",
-              ROOT / "tools" / "mcode-agentdock-bridge" / "mcode-icon.png",
-              ROOT / "tools" / "dsh-agentdock-bridge" / "dsh-icon.png"]:
+    for p in [ico_path, assets / "AppIcon.svg"]:
         print("  ", p, p.stat().st_size, "bytes")
 
 

@@ -44,8 +44,14 @@
         },
         "icon": {
           "type": "string",
-          "description": "Agent 图标来源：http(s)/file 绝对地址或本地相对路径，注册时映射为 AgentInfo.IconUrl；未提供时 UI 使用字母头像。",
+          "description": "Agent 图标来源：http(s)/file 绝对地址或本地相对路径，注册时映射为 AgentInfo.IconUrl。规则：必须使用宿主软件自身的真实图标（从安装的 exe 提取，或官方资源）；禁止手绘或生成图标；未提供时 UI 使用字母头像。",
           "minLength": 1
+        },
+        "iconKeywords": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "用于在本机卸载表/开始菜单中定位宿主软件 exe 的关键词，连接器据此自动提取真实图标。",
+          "minItems": 1
         }
       }
     },

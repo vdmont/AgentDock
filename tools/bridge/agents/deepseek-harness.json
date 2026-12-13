@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "agent": {
+    "id": "dsh-agentdock",
+    "displayName": "DeepSeek Harness",
+    "kind": "harness",
+    "version": "1.1.0",
+    "description": "DeepSeek Harness 会话接入 AgentDock 塔台：注册、心跳，任务落收件箱由会话认领并回报。"
+  },
+  "capabilities": {
+    "canLead": true,
+    "canCode": true,
+    "canReview": true,
+    "canUseTools": true,
+    "supportsStreaming": true,
+    "supportsApproval": true
+  },
+  "callback": {
+    "url": "http://127.0.0.1:0/agentdock/tasks",
+    "heartbeatSeconds": 15,
+    "executionTimeoutSeconds": 1800
+  },
+  "connection": {
+    "type": "inbox"
+  },
+  "metadata": {
+    "avatarGlyph": "DS",
+    "accentHex": "#4D6BFE",
+    "iconKeywords": ["DeepSeek Harness"],
+    "callbackPort": "ephemeral",
+    "notes": "图标自动提取：本机安装的 DeepSeek Harness（已实测 256px）。"
+  }
+}

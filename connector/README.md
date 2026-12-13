@@ -45,8 +45,10 @@ const connector = new AgentDockConnector({
     avatarGlyph: "MA",
     accentHex: "#6366F1",
     // 可选：图标地址（http/https/file 绝对地址）。
-    // AgentDock 主界面与托盘弹窗会显示该图标；未提供或加载失败时回退字母头像。
-    iconUrl: "https://127.0.0.1:8443/icon.png",
+    // 规则：必须是宿主软件本身的"真实图标"——从安装的 exe 提取
+    // （connector/vendor-icon.mjs：卸载表/开始菜单定位 exe → SHDefExtractIcon 取 256px）
+    // 或官方资源；禁止手绘或生成图标；未提供时回退字母头像。
+    iconUrl: "file:///C:/Program Files/MyAgent/myagent.exe",
     capabilities: {
       canLead: true,
       canCode: true,

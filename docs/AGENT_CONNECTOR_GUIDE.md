@@ -118,7 +118,7 @@ X-AgentDock-Token: <token>
 
 - Agent ID：小写字母、数字、点、下划线、连字符，长度 2–64。
 - 回调地址：本机 HTTP/HTTPS 回环地址。
-- `iconUrl` 可选：http/https/file 绝对地址，AgentDock 界面与托盘弹窗显示该图标；未提供或加载失败时回退字母头像。
+- `iconUrl` 可选但**强烈建议**：必须是宿主软件本身的**真实图标**——从本机安装的 exe 提取（`connector/vendor-icon.mjs` 自动完成：卸载表/开始菜单定位 exe → `SHDefExtractIcon` 取 256px），或官方资源地址；**禁止手绘或生成图标**。AgentDock 界面与托盘弹窗显示该图标；未提供或提取失败时回退字母头像。
 - 心跳间隔：5–300 秒。
 - 执行超时：30–86400 秒。
 

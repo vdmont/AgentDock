@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "agent": {
+    "id": "codex",
+    "displayName": "Codex",
+    "kind": "cli",
+    "version": "2.0.0",
+    "description": "Codex CLI 接入 AgentDock 塔台：注册、心跳，任务由 Codex 适配器执行（codex exec）。"
+  },
+  "capabilities": {
+    "canLead": true,
+    "canCode": true,
+    "canReview": true,
+    "canUseTools": true,
+    "supportsStreaming": true,
+    "supportsApproval": true
+  },
+  "callback": {
+    "url": "http://127.0.0.1:0/agentdock/tasks",
+    "heartbeatSeconds": 15,
+    "executionTimeoutSeconds": 1800
+  },
+  "connection": {
+    "type": "codex"
+  },
+  "metadata": {
+    "avatarGlyph": "CX",
+    "accentHex": "#10A37F",
+    "iconKeywords": ["Codex", "ChatGPT", "OpenAI"],
+    "callbackPort": "ephemeral",
+    "notes": "图标自动提取：Codex/ChatGPT/OpenAI 的已安装程序；没有 GUI 安装时回退字母头像。"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "agent": {
+    "id": "mcode-agentdock",
+    "displayName": "MiniMax Code",
+    "kind": "desktop",
+    "version": "3.1.0",
+    "description": "MiniMax Code 接入 AgentDock 塔台：注册、心跳，任务落收件箱由宿主会话认领。"
+  },
+  "capabilities": {
+    "canLead": true,
+    "canCode": true,
+    "canReview": true,
+    "canUseTools": true,
+    "supportsStreaming": true,
+    "supportsApproval": true
+  },
+  "callback": {
+    "url": "http://127.0.0.1:0/agentdock/tasks",
+    "heartbeatSeconds": 30,
+    "executionTimeoutSeconds": 1800
+  },
+  "connection": {
+    "type": "inbox"
+  },
+  "metadata": {
+    "avatarGlyph": "MC",
+    "accentHex": "#FF5A5F",
+    "iconKeywords": ["MiniMax"],
+    "callbackPort": "ephemeral",
+    "notes": "图标自动提取：本机安装的 MiniMax Code（已实测 256px）。"
+  }
+}
