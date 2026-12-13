@@ -121,6 +121,46 @@ def draw_letter_icon(bg, accent, glyph_lines, underscore=None):
     return canvas
 
 
+def draw_dsh_icon():
+    """DeepSeek Harness 连接器图标：深蓝底板 + 鲸鱼跃水曲线。"""
+    s = 1024
+    canvas, _ = rounded_tile(s)
+    vertical_gradient(canvas, (10, 14, 34, 255), (23, 31, 58, 255))
+    draw = ImageDraw.Draw(canvas)
+
+    blue = (77, 107, 254, 255)
+
+    # 鲸鱼身体：大椭圆（头部圆润，尾部收窄用两段叠加）
+    body_box = [int(s * 0.16), int(s * 0.34), int(s * 0.80), int(s * 0.74)]
+    draw.ellipse(body_box, fill=blue)
+    # 尾鳍：两片三角
+    tail_x = int(s * 0.78)
+    tail_y = int(s * 0.52)
+    draw.polygon(
+        [(tail_x, tail_y), (int(s * 0.94), int(s * 0.38)), (int(s * 0.90), int(s * 0.56))],
+        fill=blue)
+    draw.polygon(
+        [(tail_x, tail_y), (int(s * 0.94), int(s * 0.70)), (int(s * 0.86), int(s * 0.66))],
+        fill=blue)
+    # 腹部浅色
+    draw.ellipse(
+        [int(s * 0.22), int(s * 0.58), int(s * 0.72), int(s * 0.80)],
+        fill=(150, 170, 255, 255))
+    # 眼睛
+    eye_r = int(s * 0.022)
+    eye_x, eye_y = int(s * 0.28), int(s * 0.50)
+    draw.ellipse([eye_x - eye_r, eye_y - eye_r, eye_x + eye_r, eye_y + eye_r], fill=(10, 14, 34, 255))
+    # 水花：三道弧线
+    spray = (150, 170, 255, 220)
+    for k, w in ((0.10, 6), (0.16, 5), (0.075, 4)):
+        draw.arc([int(s * (0.40 - k)), int(s * (0.16)), int(s * (0.40 + k)), int(s * (0.16 + 2 * k))],
+                 start=180, end=360, fill=spray, width=max(3, int(s * 0.006)) if w else w)
+
+    # 鲸鱼白色描边
+    draw.ellipse(body_box, outline=(255, 255, 255, 220), width=max(4, int(s * 0.012)))
+    return canvas
+
+
 def app_icon_svg():
     return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
   <defs>
@@ -182,10 +222,14 @@ def main():
         [(0.26, 0.68, 0.26, 0.32), (0.26, 0.32, 0.50, 0.56), (0.50, 0.56, 0.74, 0.32), (0.74, 0.32, 0.74, 0.68)])
     mcode.resize((256, 256), Image.LANCZOS).save(ROOT / "tools" / "mcode-agentdock-bridge" / "mcode-icon.png")
 
+    dsh = draw_dsh_icon()
+    dsh.resize((256, 256), Image.LANCZOS).save(ROOT / "tools" / "dsh-agentdock-bridge" / "dsh-icon.png")
+
     print("icons written:")
     for p in [ico_path, assets / "AppIcon.svg",
               ROOT / "tools" / "codex-agentdock-mcp" / "codex-icon.png",
-              ROOT / "tools" / "mcode-agentdock-bridge" / "mcode-icon.png"]:
+              ROOT / "tools" / "mcode-agentdock-bridge" / "mcode-icon.png",
+              ROOT / "tools" / "dsh-agentdock-bridge" / "dsh-icon.png"]:
         print("  ", p, p.stat().st_size, "bytes")
 
 

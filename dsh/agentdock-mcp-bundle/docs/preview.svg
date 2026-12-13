@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B1224"/>
+      <stop offset="1" stop-color="#1E293B"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#38BDF8"/>
+    </marker>
+  </defs>
+  <rect width="320" height="200" rx="16" fill="url(#bg)"/>
+
+  <!-- DSH 会话 -->
+  <rect x="24" y="66" width="88" height="68" rx="12" fill="#4D6BFE" fill-opacity="0.18" stroke="#4D6BFE" stroke-width="2"/>
+  <text x="68" y="95" font-family="Segoe UI, sans-serif" font-size="13" fill="#C7D2FE" text-anchor="middle" font-weight="600">DeepSeek</text>
+  <text x="68" y="113" font-family="Segoe UI, sans-serif" font-size="13" fill="#C7D2FE" text-anchor="middle" font-weight="600">Harness 会话</text>
+
+  <!-- 桥 -->
+  <rect x="128" y="72" width="64" height="56" rx="10" fill="#0EA5E9" fill-opacity="0.15" stroke="#38BDF8" stroke-width="2"/>
+  <text x="160" y="97" font-family="Consolas, monospace" font-size="10" fill="#7DD3FC" text-anchor="middle">stdio</text>
+  <text x="160" y="113" font-family="Consolas, monospace" font-size="10" fill="#7DD3FC" text-anchor="middle">MCP</text>
+
+  <!-- 塔台 -->
+  <rect x="208" y="60" width="88" height="80" rx="12" fill="#22C55E" fill-opacity="0.14" stroke="#22C55E" stroke-width="2"/>
+  <circle cx="230" cy="84" r="6" fill="#34D399"/>
+  <circle cx="252" cy="84" r="6" fill="#22D3EE"/>
+  <circle cx="274" cy="84" r="6" fill="#A78BFA"/>
+  <text x="252" y="112" font-family="Segoe UI, sans-serif" font-size="13" fill="#86EFAC" text-anchor="middle" font-weight="600">AgentDock</text>
+  <text x="252" y="130" font-family="Segoe UI, sans-serif" font-size="11" fill="#86EFAC" text-anchor="middle">塔台 · 回环回调</text>
+
+  <line x1="112" y1="100" x2="126" y2="100" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="192" y1="100" x2="206" y2="100" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <text x="160" y="180" font-family="Segoe UI, sans-serif" font-size="11" fill="#64748B" text-anchor="middle">mcp__agentdock__*  ·  注册 / 心跳 / 任务认领 / 结果回报</text>
+</svg>

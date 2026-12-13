@@ -1,0 +1,12 @@
+- insert:
+    - id: agentdock-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: agentdock
+        transport: stdio
+        command: node
+        args:
+          - C:/Users/Vale_de_Mont/Workspace/OpenSourceDev/AgentDock/tools/dsh-agentdock-bridge/server.mjs
+        cwd: C:/Users/Vale_de_Mont/Workspace/OpenSourceDev/AgentDock/tools/dsh-agentdock-bridge
+        failOnStartupError: true
+        startupTimeoutMs: 30000

@@ -19,3 +19,13 @@ For the supported generic protocol, use:
 - `docs/examples/remote-task.json`
 
 Each Agent owner is responsible for maintaining its own connector.
+
+## 内置桥接器
+
+| 目录 | 宿主 Agent | 模式 |
+| --- | --- | --- |
+| `codex-agentdock-mcp/` | Codex CLI | stdio MCP + 回环回调 |
+| `mcode-agentdock-bridge/` | MiniMax Code | stdio MCP + 回环回调 + 收件箱 |
+| `dsh-agentdock-bridge/` | DeepSeek Harness | stdio MCP + 回环回调 + 收件箱（DSH 侧 bundle：`dsh/agentdock-mcp-bundle/`）|
+
+三者共用 `connector/` 运行时；各自负责自己的清单、图标与宿主接入说明。

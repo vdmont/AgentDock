@@ -1,0 +1,10 @@
+{
+  "name": "@local/agentdock-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "把 DeepSeek Harness 会话挂上本机 AgentDock 塔台：stdio MCP 桥（agentdock_* 转发 + dsh_* 任务认领）。",
+  "exports": { "./locale/*.json": "./locale/*.json", "./icon": "./icon.svg" },
+  "files": ["cordis.patch.yml", "locale/*.json", "docs", "icon.svg"],
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+}
