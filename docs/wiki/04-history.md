@@ -49,6 +49,15 @@
   **不采纳为传输层**（pull 延迟、无类型、状态机弱），但吸收了两个想法：
   持久化 per-agent 邮箱、人类一等公民通道——列入待办。
 
+## 2026-12-14 · 托盘弹窗间隙修复
+
+- 用户截图对比：我们的弹窗贴死任务栏（间隙 3px），系统通知卡片与任务栏有间隙。
+- 像素实测（Pillow + CopyFromScreen + 子代理）：系统通知卡片底边→任务栏上沿 = 23px ≈ 16 DIP
+  （150% DPI）；根因 = WinUIEx ShowFlyout 用 Shell_NotifyIconGetRect 作 ExclusionRect，
+  弹窗底边钉死在图标矩形上沿。
+- 修复：FlyoutPresenter 背景改黑（宿主窗体浅色白底，透明会露白条）+ TrayStatusControl
+  自绘系统同款卡片（Dark 主题）+ 底部 Margin 16 DIP。重装实测间隙 26px ≈ 17 DIP ✓。
+
 ## 2026-12-14 · git 邮箱落地
 
 - 新增 `src/AgentDock.Service/MailStore.cs`：裸 git 仓库邮箱（mail/<agentId> 分支 +
