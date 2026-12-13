@@ -48,3 +48,5 @@ $RECYCLE.BIN/
 /tools/**/logs/
 /tools/**/service-path.txt
 /tools/**/gitconfig-agentdock
+wa-*.txt
+rel-check.json
