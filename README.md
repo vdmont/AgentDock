@@ -104,7 +104,10 @@ dotnet run --project src/AgentDock.App/AgentDock.App.csproj -- --show
 允许无文件变更：不勾选
 ```
 
-## Agent 接入
+## 文档
+
+- **Repo Wiki（Agent 接手必读）**：[docs/wiki/README.md](docs/wiki/README.md)——总览、文件地图、构建发布、协议机制、时间线、本机环境坑。
+- Agent 接入指南：[docs/AGENT_CONNECTOR_GUIDE.md](docs/AGENT_CONNECTOR_GUIDE.md)
 
 完整协议见：
 

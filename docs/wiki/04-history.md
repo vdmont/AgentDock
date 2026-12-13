@@ -1,0 +1,61 @@
+# 04 · 时间线与决策记录
+
+新会话接手时：从这里了解"已经做过什么、为什么"；完成新里程碑后追加一行。
+
+## 2026-12-08 · v1.0.0（首版 MSIX）
+
+- commit `00971a9`：MSIX 打包落地（Package.appxmanifest + winapp CLI 流程）；
+  设置中心进主界面（一键启动 / 开机自启动 / 桌面快捷方式 / 启动行为），取代 AgentDock.cmd
+  与 Install-Startup.cmd 等裸脚本。
+- commit `bcb2ba3`：修复打包版启动即崩（0xc000027b）——根因是 winapp 打包时自扫生成的
+  resources.pri 丢失构建期 PRI 的 XamlTypeInfo/ms-appx 候选；修复 = 布局内用
+  AgentDock.App.pri 改名 resources.pri + winapp --skip-pri。同提交加启动日志
+  （AgentDockLog）与全局异常捕获，窗口图标改绝对路径（打包后 cwd 是 system32）。
+- 产物：GitHub Release v1.0.0（AgentDock.msix 170MB 自包含 + cer + SHA256SUMS）。
+- 决策：发布走自包含（.NET 11 + WindowsAppSDK 全随包），代价是体积大，收益是目标机零依赖。
+
+## 2026-12-09 · v1.0.1（塔台化界面）
+
+- commit `01340ce`：按用户反馈——
+  1) 删除主界面任务派发表单（软件定位 = 监控塔台，派发走 MCP）；
+  2) 删除纸飞机飞行动画；
+  3) 托盘弹窗改系统默认丙烯酸观感（删除自绘半透明覆盖），内容宽 360 DIP 对齐快速设置；
+  4) AgentInfo 加 IconUrl，主窗口/托盘显示注册图标；
+  5) 应用图标重绘（PIL 生成 AppIcon.ico/.svg，塔台泊位主题）。
+- 用户对"手绘 agent 头像"明确否决，由此确立图标铁律：只用真实软件图标。
+
+## 2026-12-13 · DeepSeek Harness 接入
+
+- commit `662e0d2`：dsh-agentdock-bridge（stdio MCP 桥 + 收件箱）与 DSH 配置型 MCP bundle
+  （dsh/agentdock-mcp-bundle）。冒烟通过：注册/心跳/工具面 20 个/离线规格落库。
+- 教训：app.asar 内的 DSH 文档只能用 read 工具读，原生 ls/pnpm 读不了。
+
+## 2026-12-13/14 · magpie 式通用桥重构（当前形态）
+
+- commit `278304d`：按用户要求清理 tools/ 的"三家各自形状"——
+  1) 单一 tools/bridge/server.mjs + agents/*.json 纯配置（codex / minimax-code / deepseek-harness），
+     接入新 Agent 不写代码；
+  2) 删除 codex-agentdock-mcp、mcode-agentdock-bridge、dsh-agentdock-bridge 三个目录及其全部
+     实验脚本（selftest/e2e/peer-check/handoff/inspect/validate/PROTOCOL 指南等）；
+  3) 真实图标提取管线落地（vendor-icon，pwsh 优先；SHDefExtractIcon 尺寸编码修正），
+     手绘兜底全部移除；
+  4) 图标规矩写进模型面文档（AGENT_CONNECTOR_GUIDE / schema / agentdock_register 描述）。
+- 本会话即运行在通用桥上（DSH bundle 重载验证过，塔台 dsh-agentdock available=true）。
+
+## 参考过但未采纳
+
+- magpie（github.com/yetone/magpie）：统一 Agent 契约 + 每 agent 一个文件 + 集中注册表，
+  是本次通用桥重构的直接灵感。它的"本地 git 仓库 + issue 邮箱"跨 agent 通信思路经评估
+  **不采纳为传输层**（pull 延迟、无类型、状态机弱），但吸收了两个想法：
+  持久化 per-agent 邮箱、人类一等公民通道——列入待办。
+
+## 未决事项（接手后可做的）
+
+1. **持久信箱**：per-agent 持久消息收发（SQLite + SignalR 推送 + bridge_mailbox 工具 + 塔台收件箱页），
+   方案已评估未实现。
+2. **人工插话**：塔台 UI 往进行中任务注入指令（走 agentdock_send_message from=user）。
+3. **宿主迁移待用户执行**：Codex config.toml 指向 tools/bridge/launch-codex.cmd；
+   MiniMax Code 的 MCP 配置指向 tools/bridge/server.mjs + env AGENTDOCK_AGENTS=mcode-agentdock
+   （旧路径已删除，未迁移前 codex/mcode 在塔台显示离线）。
+4. codex 没有可提取的真实图标（CLI exe 无图标资源、无桌面安装）→ 显示字母头像，装了
+   ChatGPT/Codex 桌面端后会自动带上。
