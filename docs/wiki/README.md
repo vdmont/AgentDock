@@ -11,6 +11,7 @@
 4. `03-protocols.md` —— 注册协议 3、通用桥、图标管线、DSH 接入
 5. `04-history.md` —— 时间线：我们做过哪些事、为什么这么决策、未决事项
 6. `05-environment-notes.md` —— 本机既成事实 + DSH 沙箱的坑（**必读**，能省一小时）
+7. `06-git-mailbox.md` —— git 手册（到操作说明级别）+ Agent 邮箱（MailStore）设计与手工操作
 
 ## 维护规则（对每个接手的 Agent 生效）
 

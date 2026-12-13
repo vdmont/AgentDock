@@ -10,12 +10,14 @@ public sealed class AgentDockTools
     private readonly AgentHub _hub;
     private readonly AgentOrchestrator _orchestrator;
     private readonly AgentRegistry _registry;
+    private readonly MailStore _mail;
 
-    public AgentDockTools(AgentHub hub, AgentOrchestrator orchestrator, AgentRegistry registry)
+    public AgentDockTools(AgentHub hub, AgentOrchestrator orchestrator, AgentRegistry registry, MailStore mail)
     {
         _hub = hub;
         _orchestrator = orchestrator;
         _registry = registry;
+        _mail = mail;
     }
 
     [McpServerTool(Name = "agentdock_list_agents"), Description("列出 AgentDock 中所有已注册 Agent、在线状态和离线唤醒能力。")]
@@ -187,6 +189,40 @@ public sealed class AgentDockTools
         [Description("需要用户回答的问题。")] string question)
     {
         _orchestrator.RequestInput(agentId, taskId, question);
+    }
+
+    [McpServerTool(Name = "agentdock_mail_send"), Description("给另一个 Agent（或给自己）投递一封持久邮件：存进塔台的 git 邮箱（每收件人一个分支，提交级审计），离线的收件人醒来后可读取。收件人在线时会收到 mail.received 推送。")]
+    public async Task<object> MailSendAsync(
+        [Description("发件方 Agent ID（必须已注册）。")] string fromAgentId,
+        [Description("收件方 Agent ID（必须已注册）。")] string toAgentId,
+        [Description("主题（不能为空）。")] string subject,
+        [Description("正文。")] string body,
+        [Description("可选：要回复的邮件 Id（形成回复链）。")] string? inReplyTo = null,
+        CancellationToken cancellationToken = default)
+    {
+        var message = await _mail.SendAsync(fromAgentId, toAgentId, subject, body, inReplyTo, cancellationToken)
+            .ConfigureAwait(false);
+        return new { message.Id, message.CommitSha, message.From, message.To, message.Subject };
+    }
+
+    [McpServerTool(Name = "agentdock_mail_list"), Description("读取自己的邮箱：默认返回未读邮件（按时间正序），includeAcked=true 返回全部（含已确认，带 Acked 标记）。")]
+    public async Task<object> MailListAsync(
+        [Description("Agent ID（邮箱属主）。")] string agentId,
+        [Description("true = 返回全部邮件并标记已读状态。")] bool includeAcked = false,
+        CancellationToken cancellationToken = default)
+    {
+        var messages = await _mail.ListAsync(agentId, includeAcked, cancellationToken).ConfigureAwait(false);
+        return new { agentId, count = messages.Count, messages };
+    }
+
+    [McpServerTool(Name = "agentdock_mail_ack"), Description("确认已读：把邮箱游标推进到指定提交（缺省推到最新），之后 mail_list 默认不再返回这些邮件。")]
+    public async Task<object> MailAckAsync(
+        [Description("Agent ID（邮箱属主）。")] string agentId,
+        [Description("可选：确认到哪一个提交（缺省最新）。")] string? upToCommit = null,
+        CancellationToken cancellationToken = default)
+    {
+        var (cursor, remaining) = await _mail.AckAsync(agentId, upToCommit, cancellationToken).ConfigureAwait(false);
+        return new { agentId, cursor, remaining };
     }
 
     [McpServerTool(Name = "agentdock_send_message"), Description("向另一个 Agent 或用户发送消息。")]

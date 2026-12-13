@@ -74,3 +74,10 @@ fail_task / request_input / send_message。描述文本里写死了接入规矩�
 - 实测 MSIX 运行时 %LOCALAPPDATA% 写入没有发生虚拟化（App 与 Service 共用真实目录），
   但不要依赖这个观察，代码一律走 Environment.GetFolderPath。
 - 开机自启动：打包用 MSIX StartupTask（设置 > 应用 > 启动 可见），RequestEnableAsync 会弹系统确认框。
+
+## 7. Agent 邮箱（git 邮箱）
+
+完整手册见 06-git-mailbox.md。要点：裸仓库 mailbox.git；收件箱分支 mail/<agentId>
+（每邮件一个 commit）；已读游标 mail-cursor/<agentId>；服务单写者；MCP 三工具
+agentdock_mail_send / mail_list / mail_ack；桥转发 bridge_mail_*（agentId 缺省 = 本桥第一个 Agent）；
+测试在 tests/AgentDock.Tests/MailStoreTests.cs（5 个）。

@@ -49,13 +49,36 @@
   **不采纳为传输层**（pull 延迟、无类型、状态机弱），但吸收了两个想法：
   持久化 per-agent 邮箱、人类一等公民通道——列入待办。
 
+## 2026-12-14 · git 邮箱落地
+
+- 新增 `src/AgentDock.Service/MailStore.cs`：裸 git 仓库邮箱（mail/<agentId> 分支 +
+  mail-cursor 游标），纯 plumbing 投递/读未读/确认；投递广播 mail.received + 活动消息。
+- MCP 新增三工具：agentdock_mail_send / mail_list / mail_ack；通用桥转发
+  bridge_mail_send / bridge_mail_list / bridge_mail_ack。
+- 测试新增 5 个（MailStoreTests），全仓 27/27（tests/AgentDock.Tests.Runner 反射宿主）。
+- 新增 `docs/wiki/06-git-mailbox.md`（git 手册到操作说明级别 + 邮箱设计）与根 AGENTS.md。
+- git 邮箱取材于"本地 git 服务器 + issue 邮箱"方案评估：采纳其持久/可审计/离线语义，
+  否决其 pull 轮询与自由文本——对照表见 06 之 E 节。
+
 ## 未决事项（接手后可做的）
 
-1. **持久信箱**：per-agent 持久消息收发（SQLite + SignalR 推送 + bridge_mailbox 工具 + 塔台收件箱页），
-   方案已评估未实现。
+1. **塔台收件箱页**：邮箱在 UI 里还没有独立页面（数据层已就绪）。
 2. **人工插话**：塔台 UI 往进行中任务注入指令（走 agentdock_send_message from=user）。
 3. **宿主迁移待用户执行**：Codex config.toml 指向 tools/bridge/launch-codex.cmd；
    MiniMax Code 的 MCP 配置指向 tools/bridge/server.mjs + env AGENTDOCK_AGENTS=mcode-agentdock
    （旧路径已删除，未迁移前 codex/mcode 在塔台显示离线）。
 4. codex 没有可提取的真实图标（CLI exe 无图标资源、无桌面安装）→ 显示字母头像，装了
    ChatGPT/Codex 桌面端后会自动带上。
+
+## 2026-12-14 · git 邮箱落地（commit 待查 git log）
+
+- 新增 `src/AgentDock.Service/MailStore.cs`：裸 git 仓库邮箱（mail/<agentId> 分支 +
+  mail-cursor 游标），纯 plumbing 投递/读未读/确认；投递广播 mail.received + 活动消息。
+- MCP 新增三工具：agentdock_mail_send / mail_list / mail_ack；通用桥转发
+  bridge_mail_send / bridge_mail_list / bridge_mail_ack。
+- 测试新增 5 个（MailStoreTests），全仓 27/27。
+- 新增 `tests/AgentDock.Tests.Runner`（反射测试宿主）：新版沙箱里 vstest testhost 无法
+  OpenProcess 父进程，`dotnet test` 不可用，用它跑全部 [Fact]（并自愈 TEMP）。
+- 新增 `docs/wiki/06-git-mailbox.md`（git 手册到操作说明级别 + 邮箱设计）与根 AGENTS.md。
+- git 邮箱取材于"本地 git 服务器 + issue 邮箱"方案评估：采纳其持久/可审计/离线语义，
+  否决其 pull 轮询与自由文本——见 06 之 E 节对照表。

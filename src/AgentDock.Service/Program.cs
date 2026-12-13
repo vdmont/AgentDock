@@ -26,6 +26,7 @@ builder.Services.AddSingleton<LocalSecurity>();
 builder.Services.AddSingleton<AgentHub>();
 builder.Services.AddSingleton<WorkspaceManager>();
 builder.Services.AddSingleton<EventStore>();
+builder.Services.AddSingleton<MailStore>();
 builder.Services.AddSingleton<AgentOrchestrator>();
 builder.Services.AddSingleton<AgentRegistry>();
 builder.Services.AddSingleton<AgentDockTools>();

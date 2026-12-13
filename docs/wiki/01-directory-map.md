@@ -33,6 +33,7 @@
 | `EventStore.cs` | SQLite 持久化（AgentDock:DataPath，默认 %LOCALAPPDATA%\AgentDock\agentdock.db） |
 | `HubBroadcaster.cs` | SignalR 广播（AgentInfo/State/Message） |
 | `LocalSecurity.cs` | service-token 生成与鉴权中间件 |
+| `MailStore.cs` | Agent 邮箱：裸 git 仓库（mail/<agentId> 收件箱分支 + mail-cursor 已读游标），git plumbing 投递/读未读/确认；投递后广播 mail.received |
 
 ## src/AgentDock.App（WinUI 3 塔台 UI，net11.0-windows10.0.26100.0）
 

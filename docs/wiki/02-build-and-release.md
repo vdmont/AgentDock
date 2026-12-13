@@ -17,15 +17,16 @@
 set DOTNET_NOLOGO=1&& dotnet build AgentDock.slnx -c Debug -nr:false -m:1 -p:UseSharedCompilation=false --nologo
 ```
 
-## 2. 测试（22 个，必须过）
+## 2. 测试（27 个，必须过）
 
-testhost 在沙箱里写不了 %TEMP%，必须把 TEMP 指到工作区：
+**新沙箱里 vstest 的 testhost 无法 OpenProcess 父进程，`dotnet test` 会中止**——
+用反射测试宿主跑（它会自愈 TEMP 到工作区）：
 
 ```cmd
-set TEMP=C:/Users/Vale_de_Mont/Workspace/OpenSourceDev/AgentDock/artifacts/test-temp
-set TMP=%TEMP%
-dotnet test tests/AgentDock.Tests/AgentDock.Tests.csproj -c Debug --no-build -nr:false -p:UseSharedCompilation=false --nologo
+dotnet run --project tests/AgentDock.Tests.Runner -c Debug
 ```
+
+退出码 = 失败数。当前基线：27/27（含 5 个 git 邮箱测试）。
 
 ## 3. 打包 MSIX（scripts/release-msix.ps1）
 

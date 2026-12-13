@@ -529,6 +529,80 @@ if (WORKER) {
         return textResult({ ok: true });
       },
     },
+    {
+      name: "bridge_mail_send",
+      description:
+        "给塔台上另一个 Agent 发持久邮件：存进 git 邮箱（每收件人一个分支，提交级审计），离线收件人醒来后可读；在线会收到 mail.received 推送。",
+      inputSchema: {
+        type: "object",
+        properties: {
+          toAgentId: { type: "string" },
+          subject: { type: "string" },
+          body: { type: "string" },
+          inReplyTo: { type: "string", description: "可选：要回复的邮件 Id" },
+          agentId: { type: "string", description: "可选：发件身份，默认本桥第一个 Agent" },
+        },
+        required: ["toAgentId", "subject", "body"],
+      },
+      handler: async (args) => {
+        const fromAgentId = args.agentId || primary.agent.id;
+        return await composite.callMcp(
+          "tools/call",
+          {
+            name: "agentdock_mail_send",
+            arguments: {
+              fromAgentId,
+              toAgentId: args.toAgentId,
+              subject: args.subject,
+              body: args.body,
+              inReplyTo: args.inReplyTo ?? null,
+            },
+          },
+          null,
+          15_000,
+        );
+      },
+    },
+    {
+      name: "bridge_mail_list",
+      description: "读取本桥 Agent 的邮箱：默认返回未读邮件（时间正序）；includeAcked=true 返回全部并带已读标记。",
+      inputSchema: {
+        type: "object",
+        properties: {
+          agentId: { type: "string", description: "可选：邮箱属主，默认本桥第一个 Agent" },
+          includeAcked: { type: "boolean" },
+        },
+      },
+      handler: async (args) => {
+        const agentId = args?.agentId || primary.agent.id;
+        return await composite.callMcp(
+          "tools/call",
+          { name: "agentdock_mail_list", arguments: { agentId, includeAcked: args?.includeAcked === true } },
+          null,
+          15_000,
+        );
+      },
+    },
+    {
+      name: "bridge_mail_ack",
+      description: "确认已读：把邮箱游标推到指定提交（缺省最新），未读列表随之缩短。",
+      inputSchema: {
+        type: "object",
+        properties: {
+          agentId: { type: "string", description: "可选：邮箱属主，默认本桥第一个 Agent" },
+          upToCommit: { type: "string" },
+        },
+      },
+      handler: async (args) => {
+        const agentId = args?.agentId || primary.agent.id;
+        return await composite.callMcp(
+          "tools/call",
+          { name: "agentdock_mail_ack", arguments: { agentId, upToCommit: args?.upToCommit ?? null } },
+          null,
+          15_000,
+        );
+      },
+    },
   ];
 
   if (DAEMON || CONNECTOR_ONLY) {
