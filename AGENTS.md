@@ -28,6 +28,9 @@ AgentDock：Windows 11 本地多 Agent 调度中枢（塔台）。WinUI 3 UI + A
 3. tools/ 下不堆实验脚本与协议笔记——实验产物放 tests/ 或删除。
 4. 令牌不进配置、不进对话、不进仓库。
 5. 里程碑完成 → 更新 docs/wiki/04-history.md；改协议/结构 → 同步 01/03 两篇。
+6. **随时提交**：每完成一个原子改动（一个功能点/一次修复/一篇文档）立即
+   `git commit` 并 `git push`（push 失败加 `-c http.version=HTTP/1.1` 重试）；
+   不要攒大改动最后一次性提交。临时调试文件（*.log、wa-*.txt 等）不进仓库。
 
 ## 环境注意
 
