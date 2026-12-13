@@ -47,12 +47,14 @@ public sealed partial class MainWindow : Window
                 };
                 statusControl.CloseRequested += () => args.Flyout?.Hide();
 
-                // 不再覆盖 FlyoutPresenter 样式：保留系统默认的丙烯酸背景、圆角与描边，
-                // 与 Windows 快速设置等自带托盘弹窗观感一致。
+                // FlyoutPresenter 本体透明（WinUIEx 把弹窗底边钉在托盘图标矩形上沿，与任务栏零距离），
+                // 视觉卡片由 TrayStatusControl 自绘：系统同款深色底 + 边框 + 圆角，
+                // 底部留 16 DIP 间隙（实测系统通知卡片与任务栏的距离）。
                 var flyout = new Flyout
                 {
                     Content = statusControl,
-                    ShowMode = FlyoutShowMode.Transient
+                    ShowMode = FlyoutShowMode.Transient,
+                    FlyoutPresenterStyle = CreateTrayFlyoutPresenterStyle()
                 };
                 flyout.Opened += (_, _) => Log("Tray flyout opened");
                 flyout.Closed += (_, _) => Log("Tray flyout closed");
@@ -109,6 +111,22 @@ public sealed partial class MainWindow : Window
         AppWindow.Show();
         Activate();
         Log("MainWindow shown");
+    }
+
+    /// <summary>
+    /// 托盘弹窗宿主：FlyoutPresenter 背景为黑色（WinUIEx 宿主窗体是浅色白底，
+    /// 透明会露出白条），卡片与任务栏之间 16 DIP 的黑带视觉上=系统通知的投影间隙。
+    /// 卡片本体由 TrayStatusControl 自绘（强制 Dark 主题）。
+    /// </summary>
+    private static Style CreateTrayFlyoutPresenterStyle()
+    {
+        var style = new Style(typeof(FlyoutPresenter));
+        style.Setters.Add(new Setter(FlyoutPresenter.BackgroundProperty, new SolidColorBrush(Microsoft.UI.Colors.Black)));
+        style.Setters.Add(new Setter(FlyoutPresenter.BorderThicknessProperty, new Thickness(0)));
+        style.Setters.Add(new Setter(FlyoutPresenter.PaddingProperty, new Thickness(0)));
+        style.Setters.Add(new Setter(FlyoutPresenter.CornerRadiusProperty, new CornerRadius(0)));
+        style.Setters.Add(new Setter(FlyoutPresenter.MinWidthProperty, 0.0));
+        return style;
     }
 
     private static void Log(string message)

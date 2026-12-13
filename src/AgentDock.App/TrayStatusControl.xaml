@@ -7,8 +7,20 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <!-- 尺寸对齐 Windows 快速设置弹窗（360 DIP 宽），背景/圆角/描边由系统 FlyoutPresenter 提供 -->
-    <Grid Width="360" MaxHeight="520" Padding="12" RowSpacing="12">
+    <!-- 自绘系统同款卡片：不透明深色底 + 边框 + 8px 圆角；底部 16 DIP 黑带 = 与系统通知一致的"离任务栏间隙"。
+         宿主 FlyoutPresenter 是黑底，RequestedTheme=Dark 保证卡片资源解析为深色。 -->
+    <UserControl.RequestedTheme>
+        <ElementTheme>Dark</ElementTheme>
+    </UserControl.RequestedTheme>
+    <Border
+        Width="360"
+        MaxHeight="504"
+        Margin="0,0,0,16"
+        CornerRadius="8"
+        Background="{ThemeResource AcrylicBackgroundFillColorDefaultBrush}"
+        BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"
+        BorderThickness="1">
+        <Grid Padding="12" RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -42,5 +54,6 @@
         <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
             <Button x:Name="OpenFullButton" Content="打开完整面板" Click="OpenFullButton_Click" HorizontalAlignment="Stretch" />
         </StackPanel>
-    </Grid>
+        </Grid>
+    </Border>
 </UserControl>
