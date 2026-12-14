@@ -7,19 +7,12 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <!-- 自绘系统同款卡片：不透明深色底 + 边框 + 8px 圆角。卡片充满弹出窗口，
-         MainWindow 在弹窗打开后把窗口整体上移 16 DIP——间隙是窗口外的真实桌面。 -->
+    <!-- 托盘弹窗内容。观感（丙烯酸底/圆角/描边）由系统 FlyoutPresenter 提供；
+         位置由 MainWindow 的锚点窗口控制：底边 = 任务栏上沿 - 16 DIP。 -->
     <UserControl.RequestedTheme>
         <ElementTheme>Dark</ElementTheme>
     </UserControl.RequestedTheme>
-    <Border
-        Width="360"
-        MaxHeight="520"
-        CornerRadius="8"
-        Background="{ThemeResource AcrylicBackgroundFillColorDefaultBrush}"
-        BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"
-        BorderThickness="1">
-        <Grid Padding="12" RowSpacing="12">
+    <Grid Width="360" MaxHeight="504" Padding="12" RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -53,6 +46,5 @@
         <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
             <Button x:Name="OpenFullButton" Content="打开完整面板" Click="OpenFullButton_Click" HorizontalAlignment="Stretch" />
         </StackPanel>
-        </Grid>
-    </Border>
+    </Grid>
 </UserControl>

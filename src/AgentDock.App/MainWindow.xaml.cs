@@ -43,29 +43,17 @@ public sealed partial class MainWindow : Window
                 var statusControl = new TrayStatusControl(_client);
                 statusControl.OpenFullPanelRequested += () =>
                 {
-                    args.Flyout?.Hide();
+                    HideTrayFlyout();
                     ShowMainWindow();
                 };
-                statusControl.CloseRequested += () => args.Flyout?.Hide();
+                statusControl.CloseRequested += () => HideTrayFlyout();
 
-                // FlyoutPresenter 本体透明（WinUIEx 把弹窗底边钉在托盘图标矩形上沿，与任务栏零距离），
-                // 视觉卡片由 TrayStatusControl 自绘：系统同款深色底 + 边框 + 圆角，
-                // 底部留 16 DIP 间隙（实测系统通知卡片与任务栏的距离）。
-                var flyout = new Flyout
-                {
-                    Content = statusControl,
-                    ShowMode = FlyoutShowMode.Transient,
-                    FlyoutPresenterStyle = CreateTrayFlyoutPresenterStyle()
-                };
-                flyout.Opened += (_, _) =>
-                {
-                    Log("Tray flyout opened");
-                    StartTrayFlyoutNudge(statusControl);
-                };
-                flyout.Closed += (_, _) => Log("Tray flyout closed");
-                args.Flyout = flyout;
+                // 不走 WinUIEx 的 args.Flyout 展示路径（它把排除区钉死在托盘图标矩形上沿，
+                // 弹窗必然贴死任务栏）。改为自管 0x0 锚点窗口：锚点放在
+                // "任务栏上沿 - 16 DIP" 处，在锚点上 ShowAt 弹出——位置完全由我们控制。
                 args.Handled = true;
-                Log("TrayIconSelected: flyout created");
+                Log("TrayIconSelected: showing custom flyout");
+                ShowTrayFlyout(statusControl);
             }
             catch (Exception ex)
             {
@@ -118,113 +106,6 @@ public sealed partial class MainWindow : Window
         Log("MainWindow shown");
     }
 
-    /// <summary>
-    /// 托盘弹窗宿主：FlyoutPresenter 背景为黑色（WinUIEx 宿主窗体是浅色白底，
-    /// 透明会露出白条），卡片与任务栏之间 16 DIP 的黑带视觉上=系统通知的投影间隙。
-    /// 卡片本体由 TrayStatusControl 自绘（强制 Dark 主题）。
-    /// </summary>
-    private static Style CreateTrayFlyoutPresenterStyle()
-    {
-        var style = new Style(typeof(FlyoutPresenter));
-        style.Setters.Add(new Setter(FlyoutPresenter.BackgroundProperty, new SolidColorBrush(Microsoft.UI.Colors.Black)));
-        style.Setters.Add(new Setter(FlyoutPresenter.BorderThicknessProperty, new Thickness(0)));
-        style.Setters.Add(new Setter(FlyoutPresenter.PaddingProperty, new Thickness(0)));
-        style.Setters.Add(new Setter(FlyoutPresenter.CornerRadiusProperty, new CornerRadius(0)));
-        style.Setters.Add(new Setter(FlyoutPresenter.MinWidthProperty, 0.0));
-        return style;
-    }
-
-    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _flyoutNudgeTimer;
-
-    /// <summary>
-    /// WinUIEx 把弹出窗口底边钉在托盘图标矩形上沿（与任务栏齐平）。
-    /// 弹窗打开后在进程内找到该弹出窗口，整体上移 16 DIP（物理像素按缩放换算），
-    /// 卡片与任务栏之间就是真实桌面间隙（系统通知同款）。
-    /// </summary>
-    private void StartTrayFlyoutNudge(TrayStatusControl statusControl)
-    {
-        _flyoutNudgeTimer?.Stop();
-        var timer = DispatcherQueue.CreateTimer();
-        var ticks = 0;
-        timer.Interval = TimeSpan.FromMilliseconds(200);
-        timer.Tick += (_, _) =>
-        {
-            ticks++;
-            // 持续重申定位约 3 秒（XAML 可能在开场动画结束后回弹一次）。
-            var applied = TryNudgeTrayFlyoutWindow(16);
-            Log($"flyout nudge tick {ticks}: applied={applied}");
-            if (ticks >= 15)
-            {
-                timer.Stop();
-            }
-        };
-        timer.Start();
-        _flyoutNudgeTimer = timer;
-    }
-
-    private static IntPtr FindFlyoutPopupWindow()
-    {
-        var pid = Environment.ProcessId;
-        IntPtr found = IntPtr.Zero;
-        NativeMethods.EnumWindows((hwnd, _) =>
-        {
-            if (found != IntPtr.Zero) return true;
-            if (!NativeMethods.IsWindowVisible(hwnd)) return true;
-            NativeMethods.GetWindowThreadProcessId(hwnd, out var windowPid);
-            if (windowPid != pid) return true;
-            var className = NativeMethods.GetClassName(hwnd);
-            if (className != "Microsoft.UI.Content.PopupWindowSiteBridge") return true;
-            if (!NativeMethods.GetWindowRect(hwnd, out var rect)) return true;
-            var width = rect.Right - rect.Left;
-            var height = rect.Bottom - rect.Top;
-            if (width is >= 400 and <= 900 && height is >= 150 and <= 900)
-            {
-                found = hwnd;
-            }
-            return true;
-        }, IntPtr.Zero);
-        return found;
-    }
-
-    private static bool TryNudgeTrayFlyoutWindow(int gapDip)
-    {
-        var taskbar = NativeMethods.FindWindow("Shell_TrayWnd", null);
-        if (taskbar == IntPtr.Zero || !NativeMethods.GetWindowRect(taskbar, out var taskbarRect))
-        {
-            return false;
-        }
-
-        var popup = FindFlyoutPopupWindow();
-        if (popup == IntPtr.Zero)
-        {
-            AgentDockLog.Write("flyout nudge: popup window not found");
-            return false;
-        }
-        var root = NativeMethods.GetAncestor(popup, 2 /* GA_ROOT */);
-        var target = root != IntPtr.Zero ? root : popup;
-        if (!NativeMethods.GetWindowRect(target, out var rect))
-        {
-            return false;
-        }
-
-        // XAML 弹出窗口底部自带约 31 DIP 的投影内边距（实测：窗口底边 1504，卡片可见底边 1457）。
-        // 目标：卡片可见底边 = 任务栏上沿 - gapDip。窗口底边需再下探 shadowPadDip。
-        const int ShadowPadDip = 31;
-        var scale = NativeMethods.GetDpiForWindow(target) / 96.0;
-        var targetBottom = (int)Math.Round(taskbarRect.Top - (gapDip - ShadowPadDip) * scale);
-        var dy = targetBottom - rect.Bottom;
-        if (dy == 0)
-        {
-            AgentDockLog.Write($"flyout nudge: already at target (bottom={rect.Bottom})");
-            return true;
-        }
-        var ok = NativeMethods.SetWindowPos(target, IntPtr.Zero,
-            rect.Left, rect.Top + dy, 0, 0,
-            0x0001 | 0x0004 | 0x0010);
-        AgentDockLog.Write($"flyout nudge: hwnd={target} dy={dy} ok={ok} bottom {rect.Bottom}->{rect.Bottom + dy}");
-        return ok;
-    }
-
     private static class NativeMethods
     {
         public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
@@ -240,6 +121,14 @@ public sealed partial class MainWindow : Window
 
         [DllImport("user32.dll")]
         public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+        [DllImport("user32.dll")]
+        public static extern bool GetCursorPos(out POINT point);
+
+        public struct POINT
+        {
+            public int X;
+            public int Y;
+        }
 
         [DllImport("user32.dll")]
         public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
@@ -267,6 +156,87 @@ public sealed partial class MainWindow : Window
         {
             public int Left, Top, Right, Bottom;
         }
+    }
+
+    private Window? _trayFlyoutHost;
+    private Flyout? _trayFlyout;
+
+    /// <summary>
+    /// 用 0x0 隐形锚点窗口展示托盘 Flyout：锚点放在"任务栏上沿 - 16 DIP"处，
+    /// Flyout 以排除区向上排出——可见底边即 16 DIP 间隙处，与系统通知一致。
+    /// </summary>
+    private void ShowTrayFlyout(TrayStatusControl statusControl)
+    {
+        try
+        {
+            _trayFlyoutHost ??= CreateTrayFlyoutHost();
+            if (!NativeMethods.GetCursorPos(out var cursor))
+            {
+                return;
+            }
+            var taskbar = NativeMethods.FindWindow("Shell_TrayWnd", null);
+            if (taskbar == IntPtr.Zero || !NativeMethods.GetWindowRect(taskbar, out var taskbarRect))
+            {
+                return;
+            }
+
+            var scale = statusControl.XamlRoot?.RasterizationScale ?? 1.5;
+            var gapPx = (int)Math.Round(16 * scale);
+            var flyoutBottom = taskbarRect.Top - gapPx;
+
+            HideTrayFlyout();
+            _trayFlyout = new Flyout
+            {
+                Content = statusControl,
+                ShowMode = FlyoutShowMode.Transient,
+            };
+            _trayFlyout.Closed += (_, _) =>
+            {
+                Log("Tray flyout closed");
+                _trayFlyoutHost?.AppWindow.Hide();
+            };
+
+            var exW = (int)Math.Round(48 * scale);
+            var exH = (int)Math.Round(48 * scale);
+            var anchorX = cursor.X - exW / 2;
+            var anchorY = flyoutBottom;
+            _trayFlyoutHost.AppWindow.MoveAndResize(
+                new Windows.Graphics.RectInt32(anchorX, anchorY, 0, 0),
+                Microsoft.UI.Windowing.DisplayArea.GetFromPoint(
+                    new Windows.Graphics.PointInt32(anchorX, anchorY),
+                    Microsoft.UI.Windowing.DisplayAreaFallback.Primary));
+
+            var grid = (Microsoft.UI.Xaml.Controls.Grid)_trayFlyoutHost.Content;
+            grid.ContextFlyout = _trayFlyout;
+            _trayFlyoutHost.AppWindow.Show();
+            _trayFlyoutHost.Activate();
+            _trayFlyout.ShowAt(grid, new FlyoutShowOptions
+            {
+                Position = new Windows.Foundation.Point(0, 0),
+                ExclusionRect = new Windows.Foundation.Rect(0, 0, exW / scale, exH / scale),
+            });
+            Log($"Tray flyout shown: anchor=({anchorX},{anchorY}) flyoutBottom={flyoutBottom}");
+        }
+        catch (Exception ex)
+        {
+            Log("ShowTrayFlyout failed: " + ex);
+        }
+    }
+
+    private void HideTrayFlyout()
+    {
+        _trayFlyout?.Hide();
+        _trayFlyoutHost?.AppWindow.Hide();
+    }
+
+    private Window CreateTrayFlyoutHost()
+    {
+        var window = new Window();
+        var grid = new Microsoft.UI.Xaml.Controls.Grid();
+        window.Content = grid;
+
+        window.AppWindow.Hide();
+        return window;
     }
 
     private static void Log(string message)
