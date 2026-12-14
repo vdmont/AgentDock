@@ -60,12 +60,16 @@
   Microsoft.UI.Content.PopupWindowSiteBridge、GA_ROOT 顶层窗口**绝对定位**：窗口底边 =
   任务栏上沿 - (16-31)×scale——补偿 XAML 弹窗自带的 31 DIP 底部投影内边距。实测
   卡片可见底边→任务栏上沿 ≈ 17 DIP ✓，黑块消失（间隙区=真实桌面）。
+- 第三轮（最终架构）：上移补丁会被 XAML 回弹击穿——弃用 WinUIEx args.Flyout 展示路径，
+  自管 1x1 隐形锚点窗口（锚点 = 任务栏上沿 - 16 DIP）+ Flyout 以排除区向上排出；
+  宿主窗口与内容控件常驻复用、Flyout 每开新建（Closed 后旧实例不可复用）、
+  弹窗开着时再点一次托盘图标 = 关闭。实测全列 24 物理像素 = 16 DIP ✓。
+- 已知项：个别 ShowAt 抛"参数错误"（可见位置已正确，仅 ui.log 记录）。
 - 坑：pwsh 的 DPI 感知不稳定（有时 1707x1067 逻辑坐标），点击托盘图标前必须
   SetProcessDPIAware；调试点击坐标用托盘按钮物理中心 (2168,1564)。
 
 ## 2026-12-14 · git 邮箱落地
 - 新增 `src/AgentDock.Service/MailStore.cs`：裸 git 仓库邮箱（mail/<agentId> 分支 +
-  mail-cursor 游标），纯 plumbing 投递/读未读/确认；投递广播 mail.received + 活动消息。
   mail-cursor 游标），纯 plumbing 投递/读未读/确认；投递广播 mail.received + 活动消息。
 - MCP 新增三工具：agentdock_mail_send / mail_list / mail_ack；通用桥转发
   bridge_mail_send / bridge_mail_list / bridge_mail_ack。
