@@ -40,20 +40,13 @@ public sealed partial class MainWindow : Window
         {
             try
             {
-                var statusControl = new TrayStatusControl(_client);
-                statusControl.OpenFullPanelRequested += () =>
-                {
-                    HideTrayFlyout();
-                    ShowMainWindow();
-                };
-                statusControl.CloseRequested += () => HideTrayFlyout();
-
                 // 不走 WinUIEx 的 args.Flyout 展示路径（它把排除区钉死在托盘图标矩形上沿，
-                // 弹窗必然贴死任务栏）。改为自管 0x0 锚点窗口：锚点放在
+                // 弹窗必然贴死任务栏）。改为自管 1x1 锚点窗口：锚点放在
                 // "任务栏上沿 - 16 DIP" 处，在锚点上 ShowAt 弹出——位置完全由我们控制。
+                // 宿主窗口与 Flyout 常驻复用；弹窗开着时再点一次 = 关闭。
                 args.Handled = true;
-                Log("TrayIconSelected: showing custom flyout");
-                ShowTrayFlyout(statusControl);
+                Log("TrayIconSelected: toggle tray flyout");
+                ShowTrayFlyout();
             }
             catch (Exception ex)
             {
@@ -159,17 +152,27 @@ public sealed partial class MainWindow : Window
     }
 
     private Window? _trayFlyoutHost;
+    private Microsoft.UI.Xaml.Controls.Grid? _trayFlyoutHostGrid;
     private Flyout? _trayFlyout;
+    private TrayStatusControl? _trayStatusControl;
 
     /// <summary>
     /// 用 0x0 隐形锚点窗口展示托盘 Flyout：锚点放在"任务栏上沿 - 16 DIP"处，
     /// Flyout 以排除区向上排出——可见底边即 16 DIP 间隙处，与系统通知一致。
     /// </summary>
-    private void ShowTrayFlyout(TrayStatusControl statusControl)
+    private void ShowTrayFlyout()
     {
         try
         {
             _trayFlyoutHost ??= CreateTrayFlyoutHost();
+
+            // 弹窗已开：本次点击=关闭（切换语义）。
+            if (_trayFlyout is { IsOpen: true })
+            {
+                HideTrayFlyout();
+                return;
+            }
+
             if (!NativeMethods.GetCursorPos(out var cursor))
             {
                 return;
@@ -180,36 +183,25 @@ public sealed partial class MainWindow : Window
                 return;
             }
 
-            var scale = statusControl.XamlRoot?.RasterizationScale ?? 1.5;
+            var scale = _trayStatusControl?.XamlRoot?.RasterizationScale ?? 1.5;
             var gapPx = (int)Math.Round(16 * scale);
             var flyoutBottom = taskbarRect.Top - gapPx;
-
-            HideTrayFlyout();
-            _trayFlyout = new Flyout
-            {
-                Content = statusControl,
-                ShowMode = FlyoutShowMode.Transient,
-            };
-            _trayFlyout.Closed += (_, _) =>
-            {
-                Log("Tray flyout closed");
-                _trayFlyoutHost?.AppWindow.Hide();
-            };
-
             var exW = (int)Math.Round(48 * scale);
             var exH = (int)Math.Round(48 * scale);
             var anchorX = cursor.X - exW / 2;
             var anchorY = flyoutBottom;
+
+            // 1x1 物理像素的锚点窗口（0x0 会让 ShowAt 抛参数错误），落在排除区左上角。
             _trayFlyoutHost.AppWindow.MoveAndResize(
-                new Windows.Graphics.RectInt32(anchorX, anchorY, 0, 0),
+                new Windows.Graphics.RectInt32(anchorX, anchorY, 1, 1),
                 Microsoft.UI.Windowing.DisplayArea.GetFromPoint(
                     new Windows.Graphics.PointInt32(anchorX, anchorY),
                     Microsoft.UI.Windowing.DisplayAreaFallback.Primary));
+            _trayFlyoutHost.AppWindow.Show();
+            _trayFlyoutHost.Activate();
 
             var grid = (Microsoft.UI.Xaml.Controls.Grid)_trayFlyoutHost.Content;
             grid.ContextFlyout = _trayFlyout;
-            _trayFlyoutHost.AppWindow.Show();
-            _trayFlyoutHost.Activate();
             _trayFlyout.ShowAt(grid, new FlyoutShowOptions
             {
                 Position = new Windows.Foundation.Point(0, 0),
@@ -225,8 +217,8 @@ public sealed partial class MainWindow : Window
 
     private void HideTrayFlyout()
     {
+        // 只关 Flyout；宿主窗口保持 1x1 常驻（隐藏再显示会让 ShowAt 抛参数错误）。
         _trayFlyout?.Hide();
-        _trayFlyoutHost?.AppWindow.Hide();
     }
 
     private Window CreateTrayFlyoutHost()
@@ -234,8 +226,22 @@ public sealed partial class MainWindow : Window
         var window = new Window();
         var grid = new Microsoft.UI.Xaml.Controls.Grid();
         window.Content = grid;
+        _trayFlyoutHostGrid = grid;
 
-        window.AppWindow.Hide();
+        _trayStatusControl = new TrayStatusControl(_client);
+        _trayStatusControl.OpenFullPanelRequested += () =>
+        {
+            HideTrayFlyout();
+            ShowMainWindow();
+        };
+        _trayStatusControl.CloseRequested += () => HideTrayFlyout();
+
+        _trayFlyout = new Flyout
+        {
+            Content = _trayStatusControl,
+            ShowMode = FlyoutShowMode.Transient,
+        };
+        _trayFlyout.Closed += (_, _) => Log("Tray flyout closed");
         return window;
     }
 
