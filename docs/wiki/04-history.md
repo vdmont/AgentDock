@@ -49,18 +49,23 @@
   **不采纳为传输层**（pull 延迟、无类型、状态机弱），但吸收了两个想法：
   持久化 per-agent 邮箱、人类一等公民通道——列入待办。
 
-## 2026-12-14 · 托盘弹窗间隙修复
+## 2026-12-14 · 托盘弹窗间隙修复（两轮迭代）
 
 - 用户截图对比：我们的弹窗贴死任务栏（间隙 3px），系统通知卡片与任务栏有间隙。
 - 像素实测（Pillow + CopyFromScreen + 子代理）：系统通知卡片底边→任务栏上沿 = 23px ≈ 16 DIP
   （150% DPI）；根因 = WinUIEx ShowFlyout 用 Shell_NotifyIconGetRect 作 ExclusionRect，
   弹窗底边钉死在图标矩形上沿。
-- 修复：FlyoutPresenter 背景改黑（宿主窗体浅色白底，透明会露白条）+ TrayStatusControl
-  自绘系统同款卡片（Dark 主题）+ 底部 Margin 16 DIP。重装实测间隙 26px ≈ 17 DIP ✓。
+- 第一轮：presenter 黑底 + 卡片 Margin 16 DIP → 黑带仍在（WinUIEx 宿主窗体浅色白底透出）。
+- 第二轮（终版）：presenter 黑底 + 卡片自绘充满弹出窗口 + 打开后枚举本进程
+  Microsoft.UI.Content.PopupWindowSiteBridge、GA_ROOT 顶层窗口**绝对定位**：窗口底边 =
+  任务栏上沿 - (16-31)×scale——补偿 XAML 弹窗自带的 31 DIP 底部投影内边距。实测
+  卡片可见底边→任务栏上沿 ≈ 17 DIP ✓，黑块消失（间隙区=真实桌面）。
+- 坑：pwsh 的 DPI 感知不稳定（有时 1707x1067 逻辑坐标），点击托盘图标前必须
+  SetProcessDPIAware；调试点击坐标用托盘按钮物理中心 (2168,1564)。
 
 ## 2026-12-14 · git 邮箱落地
-
 - 新增 `src/AgentDock.Service/MailStore.cs`：裸 git 仓库邮箱（mail/<agentId> 分支 +
+  mail-cursor 游标），纯 plumbing 投递/读未读/确认；投递广播 mail.received + 活动消息。
   mail-cursor 游标），纯 plumbing 投递/读未读/确认；投递广播 mail.received + 活动消息。
 - MCP 新增三工具：agentdock_mail_send / mail_list / mail_ack；通用桥转发
   bridge_mail_send / bridge_mail_list / bridge_mail_ack。

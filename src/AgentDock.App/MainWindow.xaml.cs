@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -56,7 +57,11 @@ public sealed partial class MainWindow : Window
                     ShowMode = FlyoutShowMode.Transient,
                     FlyoutPresenterStyle = CreateTrayFlyoutPresenterStyle()
                 };
-                flyout.Opened += (_, _) => Log("Tray flyout opened");
+                flyout.Opened += (_, _) =>
+                {
+                    Log("Tray flyout opened");
+                    StartTrayFlyoutNudge(statusControl);
+                };
                 flyout.Closed += (_, _) => Log("Tray flyout closed");
                 args.Flyout = flyout;
                 args.Handled = true;
@@ -127,6 +132,141 @@ public sealed partial class MainWindow : Window
         style.Setters.Add(new Setter(FlyoutPresenter.CornerRadiusProperty, new CornerRadius(0)));
         style.Setters.Add(new Setter(FlyoutPresenter.MinWidthProperty, 0.0));
         return style;
+    }
+
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _flyoutNudgeTimer;
+
+    /// <summary>
+    /// WinUIEx 把弹出窗口底边钉在托盘图标矩形上沿（与任务栏齐平）。
+    /// 弹窗打开后在进程内找到该弹出窗口，整体上移 16 DIP（物理像素按缩放换算），
+    /// 卡片与任务栏之间就是真实桌面间隙（系统通知同款）。
+    /// </summary>
+    private void StartTrayFlyoutNudge(TrayStatusControl statusControl)
+    {
+        _flyoutNudgeTimer?.Stop();
+        var timer = DispatcherQueue.CreateTimer();
+        var ticks = 0;
+        timer.Interval = TimeSpan.FromMilliseconds(200);
+        timer.Tick += (_, _) =>
+        {
+            ticks++;
+            // 持续重申定位约 3 秒（XAML 可能在开场动画结束后回弹一次）。
+            var applied = TryNudgeTrayFlyoutWindow(16);
+            Log($"flyout nudge tick {ticks}: applied={applied}");
+            if (ticks >= 15)
+            {
+                timer.Stop();
+            }
+        };
+        timer.Start();
+        _flyoutNudgeTimer = timer;
+    }
+
+    private static IntPtr FindFlyoutPopupWindow()
+    {
+        var pid = Environment.ProcessId;
+        IntPtr found = IntPtr.Zero;
+        NativeMethods.EnumWindows((hwnd, _) =>
+        {
+            if (found != IntPtr.Zero) return true;
+            if (!NativeMethods.IsWindowVisible(hwnd)) return true;
+            NativeMethods.GetWindowThreadProcessId(hwnd, out var windowPid);
+            if (windowPid != pid) return true;
+            var className = NativeMethods.GetClassName(hwnd);
+            if (className != "Microsoft.UI.Content.PopupWindowSiteBridge") return true;
+            if (!NativeMethods.GetWindowRect(hwnd, out var rect)) return true;
+            var width = rect.Right - rect.Left;
+            var height = rect.Bottom - rect.Top;
+            if (width is >= 400 and <= 900 && height is >= 150 and <= 900)
+            {
+                found = hwnd;
+            }
+            return true;
+        }, IntPtr.Zero);
+        return found;
+    }
+
+    private static bool TryNudgeTrayFlyoutWindow(int gapDip)
+    {
+        var taskbar = NativeMethods.FindWindow("Shell_TrayWnd", null);
+        if (taskbar == IntPtr.Zero || !NativeMethods.GetWindowRect(taskbar, out var taskbarRect))
+        {
+            return false;
+        }
+
+        var popup = FindFlyoutPopupWindow();
+        if (popup == IntPtr.Zero)
+        {
+            AgentDockLog.Write("flyout nudge: popup window not found");
+            return false;
+        }
+        var root = NativeMethods.GetAncestor(popup, 2 /* GA_ROOT */);
+        var target = root != IntPtr.Zero ? root : popup;
+        if (!NativeMethods.GetWindowRect(target, out var rect))
+        {
+            return false;
+        }
+
+        // XAML 弹出窗口底部自带约 31 DIP 的投影内边距（实测：窗口底边 1504，卡片可见底边 1457）。
+        // 目标：卡片可见底边 = 任务栏上沿 - gapDip。窗口底边需再下探 shadowPadDip。
+        const int ShadowPadDip = 31;
+        var scale = NativeMethods.GetDpiForWindow(target) / 96.0;
+        var targetBottom = (int)Math.Round(taskbarRect.Top - (gapDip - ShadowPadDip) * scale);
+        var dy = targetBottom - rect.Bottom;
+        if (dy == 0)
+        {
+            AgentDockLog.Write($"flyout nudge: already at target (bottom={rect.Bottom})");
+            return true;
+        }
+        var ok = NativeMethods.SetWindowPos(target, IntPtr.Zero,
+            rect.Left, rect.Top + dy, 0, 0,
+            0x0001 | 0x0004 | 0x0010);
+        AgentDockLog.Write($"flyout nudge: hwnd={target} dy={dy} ok={ok} bottom {rect.Bottom}->{rect.Bottom + dy}");
+        return ok;
+    }
+
+    private static class NativeMethods
+    {
+        public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+        [DllImport("user32.dll")]
+        public static extern bool EnumWindows(EnumWindowsProc callback, IntPtr lParam);
+
+        [DllImport("user32.dll")]
+        public static extern bool IsWindowVisible(IntPtr hWnd);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        public static extern IntPtr FindWindow(string className, string? title);
+
+        [DllImport("user32.dll")]
+        public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+
+        [DllImport("user32.dll")]
+        public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+
+        [DllImport("user32.dll")]
+        public static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+
+        [DllImport("user32.dll")]
+        public static extern uint GetDpiForWindow(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        public static extern IntPtr GetAncestor(IntPtr hWnd, uint flags);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern int GetClassName(IntPtr hWnd, System.Text.StringBuilder text, int count);
+
+        public static string GetClassName(IntPtr hWnd)
+        {
+            var builder = new System.Text.StringBuilder(128);
+            GetClassName(hWnd, builder, builder.Capacity);
+            return builder.ToString();
+        }
+
+        public struct RECT
+        {
+            public int Left, Top, Right, Bottom;
+        }
     }
 
     private static void Log(string message)

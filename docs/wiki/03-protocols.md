@@ -73,11 +73,15 @@ fail_task / request_input / send_message。描述文本里写死了接入规矩�
 - StartupTask（uap5）+ AppExecutionAlias（AgentDock.exe）+ runFullTrust 均在清单中。
 - 实测 MSIX 运行时 %LOCALAPPDATA% 写入没有发生虚拟化（App 与 Service 共用真实目录），
   但不要依赖这个观察，代码一律走 Environment.GetFolderPath。
-- 托盘弹窗：WinUIEx 把弹窗底边钉在托盘图标矩形上沿（与任务栏零距离）。修复 = FlyoutPresenter
-  背景改黑色（WinUIEx 宿主窗体是浅色白底，透明会露白条；黑带视觉上=系统通知的投影）+
+- 托盘弹窗：WinUIEx 把弹窗底边钉在托盘图标矩形上沿（与任务栏零距离）。修复分两层：
+  FlyoutPresenter 背景改黑（WinUIEx 宿主窗体是浅色白底，透明会露白条）+
   TrayStatusControl 自绘系统同款卡片（强制 Dark 主题、AcrylicBackgroundFillColorDefaultBrush
-  不透明底、SurfaceStroke 边框、8px 圆角）+ 卡片底部 Margin 16 DIP。实测卡片→任务栏间隙
-  26 物理像素 ≈ 17 DIP（系统通知实测 23px ≈ 16 DIP，150% DPI）。
+  不透明底、SurfaceStroke 边框、8px 圆角）；定位用绝对法——枚举本进程
+  Microsoft.UI.Content.PopupWindowSiteBridge 弹出窗口，GA_ROOT 顶层，
+  窗口底边 = 任务栏上沿 - (gapDip - ShadowPadDip) × scale，其中 ShadowPadDip=31
+  （XAML 弹窗底部自带 31 DIP 投影内边距：窗口矩形比可见卡片大一圈）。Opened 后
+  200ms×15 tick 持续重申定位（对抗 XAML 回弹）。实测卡片可见底边→任务栏上沿
+  ≈ 17 DIP（系统通知 16 DIP）；诊断日志在 ui.log（flyout nudge tick）。
 - 开机自启动：打包用 MSIX StartupTask（设置 > 应用 > 启动 可见），RequestEnableAsync 会弹系统确认框。
 
 ## 7. Agent 邮箱（git 邮箱）
