@@ -16,7 +16,7 @@ AgentDock：Windows 11 本地多 Agent 调度中枢（塔台）。WinUI 3 UI + A
 ## 快速命令
 
 - 构建：`dotnet build AgentDock.slnx -c Debug -nr:false -m:1 -p:UseSharedCompilation=false`
-- 测试（沙箱里 dotnet test 不可用）：`dotnet run --project tests/AgentDock.Tests.Runner -c Debug`（27 个全过，退出码=失败数）
+- 测试（沙箱里 dotnet test 不可用）：`dotnet run --project tests/AgentDock.Tests.Runner -c Debug`（33 个全过，退出码=失败数）
 - 打包发布：`pwsh -File scripts/release-msix.ps1`（详见 wiki/02 第 3 节）
 - UI 验证：`winapp ui inspect/invoke/screenshot -a AgentDock.App`
 
@@ -30,6 +30,8 @@ AgentDock：Windows 11 本地多 Agent 调度中枢（塔台）。WinUI 3 UI + A
 6. **随时提交**：每完成一个原子改动（一个功能点/一次修复/一篇文档）立即
    `git commit` 并 `git push`（push 失败加 `-c http.version=HTTP/1.1` 重试）；
    不要攒大改动最后一次性提交。临时调试文件（*.log、wa-*.txt 等）不进仓库。
+7. **产物不进仓库根目录**：构建/测试/验证的日志与临时产物一律写 `artifacts/`
+   或工作区外的临时目录，绝不在仓库根目录生成 `*.log` / `*.txt` / `*.b64`。
 
 ## 环境注意
 

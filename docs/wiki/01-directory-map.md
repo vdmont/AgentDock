@@ -27,13 +27,13 @@
 
 | 文件 | 内容 |
 | --- | --- |
-| `Program.cs` | 端口（AgentDock:Port，默认 18765）、UseUrls 回环、/health、MCP 与 SignalR 挂载 |
-| `AgentDockTools.cs` | **MCP 工具面**（agentdock_register/list_agents/create_task/delegate/state/wait_task/report_progress/complete_task/fail_task/send_message…）。iconUrl 的参数描述里写了"必须上交真实图标"的接入规矩 |
+| `Program.cs` | 端口（AgentDock:Port，默认 18765）、UseUrls 回环、/health、两个长轮询端点 `GET /api/mail/wait` 与 `GET /api/tasks/wait`、worktree 根目录可配置（AgentDock:WorktreesPath）、MCP 与 SignalR 挂载 |
+| `AgentDockTools.cs` | **MCP 工具面**（agentdock_register/list_agents/detach/heartbeat/create_task/state/delegate/wait_task/report_progress/complete_task/fail_task/request_input/send_message；邮箱 agentdock_mail_send / mail_list / mail_ack / **mail_wait**；长轮询与回放 **agentdock_tasks_wait** / **agentdock_call_log**）。iconUrl 的参数描述里写了"必须上交真实图标"的接入规矩 |
 | `AgentRegistry.cs` / `AgentRegistryMonitor.cs` | 注册持久化、心跳监控、离线判定 |
-| `EventStore.cs` | SQLite 持久化（AgentDock:DataPath，默认 %LOCALAPPDATA%\AgentDock\agentdock.db） |
-| `HubBroadcaster.cs` | SignalR 广播（AgentInfo/State/Message） |
+| `EventStore.cs` | SQLite 持久化（AgentDock:DataPath 是**数据库文件路径**，默认 %LOCALAPPDATA%\AgentDock\agentdock.db）；表含 events / agent_registrations / **call_log**（调用链回放，`AppendCallLogAsync` / `QueryCallLogAsync`） |
+| `HubBroadcaster.cs` | SignalR 广播（AgentInfo/State/Message）；并把事件流派生为 **call_log** 调用链记录（task.* / mail.received，摘要截断 160 字符） |
 | `LocalSecurity.cs` | service-token 生成与鉴权中间件 |
-| `MailStore.cs` | Agent 邮箱：裸 git 仓库（mail/<agentId> 收件箱分支 + mail-cursor 已读游标），git plumbing 投递/读未读/确认；投递后广播 mail.received |
+| `MailStore.cs` | Agent 邮箱：裸 git 仓库（mail/<agentId> 收件箱分支 + mail-cursor 已读游标），git plumbing 投递/读未读/确认；投递后广播 mail.received。`WaitForMailAsync` = 阻塞唤醒（长轮询）：先注册等待者再查未读，已有邮件立即返回，否则挂起到超时。`AgentDock:MailRepoPath` 可指定裸仓库路径（默认 DataPath 父目录下的 mailbox.git） |
 
 ## src/AgentDock.App（WinUI 3 塔台 UI，net11.0-windows10.0.26100.0）
 
@@ -43,7 +43,8 @@
 | `MainWindow.xaml(.cs)` | 主窗口 + WinUIEx 托盘（TrayIconSelected 弹出 TrayStatusControl）；图标用绝对路径（打包后 cwd 是 system32） |
 | `MainPage.xaml(.cs)` | 监控塔台视图：Agent 列表 + 活动流（无任务表单）；头像优先显示注册图标 |
 | `SettingsPage.xaml(.cs)` | 设置中心：一键启动/开机自启动(StartupTask)/启动行为/桌面快捷方式/数据目录 |
-| `TrayStatusControl.xaml(.cs)` | 托盘紧凑弹窗（360 DIP，系统默认丙烯酸观感） |
+| `TrayStatusControl.xaml(.cs)` | 托盘弹窗内容控件（深色卡片；宽度 360 DIP 与圆角由 TrayFlyoutWindow 决定，高度随内容自适应） |
+| `TrayFlyoutWindow.cs` | **托盘弹窗宿主**：自建无边框圆角悬浮窗口，取代 WinUIEx Flyout；SetWindowPos 绝对定位（底边 = 任务栏上沿 − 16 DIP）、SetWindowRgn 裁圆角、点击窗口外关闭、450ms 去抖（见 03 第 6 节） |
 | `AppSettings.cs` | 设置持久化（%LOCALAPPDATA%\AgentDock\settings.json） |
 | `ShortcutManager.cs` | 桌面/启动文件夹快捷方式（打包走别名或 shell:AppsFolder AUMID） |
 | `AutostartManager.cs` | 开机自启动：打包用 MSIX StartupTask（TaskId=AgentDockAutostart），未打包回退启动文件夹 |
@@ -90,10 +91,14 @@ env AGENTDOCK_AGENTS=dsh-agentdock）+ icon.svg + docs/。已安装进 DSH profi
 | `make-icons.py` | PIL 生成应用图标（AppIcon.ico 多尺寸 + AppIcon.svg 母版） |
 | `start-agentdock.ps1` / `install-startup.ps1` / `uninstall-startup.ps1` | 开发模式遗留 |
 
-## tests/AgentDock.Tests/
+## tests/
 
-22 个测试：注册策略、EventStore 持久化、worktree 合并、远程适配器、挂载历史。
-**运行方法见 02-build-and-release.md（TEMP 必须指到工作区）**。
+两个项目：`AgentDock.Tests`（xUnit 测试）+ `AgentDock.Tests.Runner`（**反射测试宿主**：反射加载
+测试程序集、按顺序跑全部 `[Fact]`，并把 TEMP 自愈到工作区）。
+
+**33 个测试**：注册策略、EventStore 持久化、worktree 合并、远程适配器、挂载历史（22）、
+git 邮箱 MailStoreTests（5）、阻塞唤醒与调用链回放 WaitAndCallLogTests（6）。
+**运行方法见 02-build-and-release.md（退出码 = 失败数，沙箱里 dotnet test 不可用）**。
 
 ## docs/
 

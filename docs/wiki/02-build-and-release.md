@@ -17,7 +17,15 @@
 set DOTNET_NOLOGO=1&& dotnet build AgentDock.slnx -c Debug -nr:false -m:1 -p:UseSharedCompilation=false --nologo
 ```
 
-## 2. 测试（27 个，必须过）
+构建日志重定向到 `artifacts/`（已在 .gitignore 里，目录不存在就先 `mkdir artifacts`），
+**不要在仓库根目录产生 `*.log` / `*.txt` / `*.b64`**。从 pwsh 调用时外面套一层 `cmd /c`，
+避免 PowerShell 直接捕获原生输出（沙箱会用命名管道 EPERM 拒绝）：
+
+```cmd
+cmd /c "dotnet build AgentDock.slnx -c Debug -nr:false -m:1 -p:UseSharedCompilation=false > artifacts\build.log 2>&1"
+```
+
+## 2. 测试（33 个，必须过）
 
 **新沙箱里 vstest 的 testhost 无法 OpenProcess 父进程，`dotnet test` 会中止**——
 用反射测试宿主跑（它会自愈 TEMP 到工作区）：
@@ -26,7 +34,13 @@ set DOTNET_NOLOGO=1&& dotnet build AgentDock.slnx -c Debug -nr:false -m:1 -p:Use
 dotnet run --project tests/AgentDock.Tests.Runner -c Debug
 ```
 
-退出码 = 失败数。当前基线：27/27（含 5 个 git 邮箱测试）。
+退出码 = 失败数。当前基线：33/33（22 个基础 + 5 个 git 邮箱测试 + 6 个阻塞唤醒与调用链回放测试）。
+
+日志同样落 `artifacts/`（同样套 `cmd /c`）：
+
+```cmd
+cmd /c "dotnet run --project tests/AgentDock.Tests.Runner -c Debug > artifacts\test.log 2>&1"
+```
 
 ## 3. 打包 MSIX（scripts/release-msix.ps1）
 

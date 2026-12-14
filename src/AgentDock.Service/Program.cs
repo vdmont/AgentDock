@@ -24,7 +24,9 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 
 builder.Services.AddSingleton<LocalSecurity>();
 builder.Services.AddSingleton<AgentHub>();
-builder.Services.AddSingleton<WorkspaceManager>();
+// worktree 根目录可配置（AgentDock:WorktreesPath），默认仍是 %LOCALAPPDATA%\AgentDock\worktrees。
+builder.Services.AddSingleton(sp => new WorkspaceManager(
+    sp.GetRequiredService<IConfiguration>()["AgentDock:WorktreesPath"]));
 builder.Services.AddSingleton<EventStore>();
 builder.Services.AddSingleton<MailStore>();
 builder.Services.AddSingleton<AgentOrchestrator>();

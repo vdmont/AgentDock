@@ -7,15 +7,17 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <!-- 托盘弹窗内容。观感（丙烯酸底/圆角/描边）由系统 FlyoutPresenter 提供；
-         位置由 MainWindow 的锚点窗口控制：底边 = 任务栏上沿 - 16 DIP。 -->
+    <!-- 托盘弹窗内容：由 TrayFlyoutWindow（自建无边框窗口）承载。
+         宽度由窗口决定（360 DIP），高度随内容自适应；材质与圆角由窗口提供
+         （系统亚克力 + DWM 圆角），所以这里不再画多余边框，避免出现"卡片套卡片"。 -->
     <UserControl.RequestedTheme>
         <ElementTheme>Dark</ElementTheme>
     </UserControl.RequestedTheme>
-    <Grid Width="360" MaxHeight="504" Padding="12" RowSpacing="12">
+    <Grid Padding="14" RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
+            <!-- 窗口高度随内容自适应，所以这里不能用 * 行（会被压成 0 高度导致内容全丢）。 -->
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
@@ -33,7 +35,7 @@
             </Button>
         </StackPanel>
 
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer Grid.Row="1" MaxHeight="380" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Spacing="14">
                 <TextBlock Text="Agents" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 <StackPanel x:Name="AgentPanel" Spacing="8" />

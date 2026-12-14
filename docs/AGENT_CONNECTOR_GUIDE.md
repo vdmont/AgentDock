@@ -343,6 +343,12 @@ AgentDock 会保留：
 | `agentdock_request_input` | 请求用户输入 |
 | `agentdock_send_message` | 发送消息 |
 | `agentdock_state` | 读取完整状态快照 |
+| `agentdock_mail_send` | 给另一个 Agent（或自己）投递持久邮件（git 邮箱，离线也能收到） |
+| `agentdock_mail_list` | 读自己的邮箱：默认未读，`includeAcked=true` 返回全部 |
+| `agentdock_mail_ack` | 确认已读，把邮箱游标推进到指定提交 |
+| `agentdock_mail_wait` | **阻塞等新邮件**（长轮询，`timeoutSeconds` 缺省 20）：有空转轮询时改用它 |
+| `agentdock_tasks_wait` | **阻塞等派发给自己的新任务**（长轮询，`timeoutSeconds` 缺省 20） |
+| `agentdock_call_log` | 查询调用链回放记录（可按 `kind` / `agentId` 过滤，时间倒序） |
 
 MCP 配置示例见 [mcp-config.json](examples/mcp-config.json)。
 
@@ -363,6 +369,8 @@ MCP 配置示例见 [mcp-config.json](examples/mcp-config.json)。
 | `POST` | `/api/tasks/{taskId}/progress` | 回报进度 |
 | `POST` | `/api/tasks/{taskId}/complete` | 回报完成 |
 | `POST` | `/api/tasks/{taskId}/failure` | 回报失败 |
+| `GET` | `/api/mail/wait?agent={id}&timeout={1-55}` | 长轮询等新邮件：有未读立即返回，否则服务端挂起到超时 |
+| `GET` | `/api/tasks/wait?agent={id}&timeout={1-55}` | 长轮询等新任务：被派任务立即返回，并附带该 Agent 当前待办任务与 `signaled` 标记 |
 
 创建任务：
 

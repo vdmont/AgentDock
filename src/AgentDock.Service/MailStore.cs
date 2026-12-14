@@ -49,6 +49,7 @@ public sealed class MailStore
     };
 
     private readonly string _repoPath;
+    private readonly string _tempDir;
     private readonly AgentHub _hub;
     private readonly ILogger<MailStore> _logger;
     private readonly EventStore? _callLog;
@@ -61,6 +62,11 @@ public sealed class MailStore
             ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AgentDock");
         _repoPath = configuration["AgentDock:MailRepoPath"]
             ?? Path.Combine(dataDir, "mailbox.git");
+        // 临时 index 文件放在服务自己的数据目录，而不是 Path.GetTempPath()：
+        // 服务可能运行在受限环境（沙箱/服务账户）里，系统 TEMP 未必可写，
+        // 一旦 git 无法创建 .idx.lock，邮件投递就会直接失败。
+        _tempDir = Path.Combine(dataDir, "tmp");
+        Directory.CreateDirectory(_tempDir);
         _hub = hub;
         _logger = logger;
         _callLog = eventStore;
@@ -103,7 +109,7 @@ public sealed class MailStore
                 ? await GitAsync(["mktree"], stdin: string.Empty, cancellationToken: cancellationToken).ConfigureAwait(false)
                 : await GitAsync(["rev-parse", $"{baseCommit}^{{tree}}"], cancellationToken: cancellationToken).ConfigureAwait(false);
 
-            var indexPath = Path.Combine(Path.GetTempPath(), $"agentdock-mail-{Guid.NewGuid():N}.idx");
+            var indexPath = Path.Combine(_tempDir, $"mail-index-{Guid.NewGuid():N}.idx");
             try
             {
                 await GitAsync(["read-tree", baseTree],

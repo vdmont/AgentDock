@@ -50,3 +50,12 @@ $RECYCLE.BIN/
 /tools/**/gitconfig-agentdock
 wa-*.txt
 rel-check.json
+
+# Root-level debug artifacts (never commit)
+# 说明：*.log 已由上面 "AgentDock runtime data and secrets" 段全局忽略，此处不重复。
+/*.txt
+/*.b64
+
+# Test/e2e scratch output
+/tests/e2e/out/
+__pycache__/

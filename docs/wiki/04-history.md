@@ -68,6 +68,25 @@
 - 坑：pwsh 的 DPI 感知不稳定（有时 1707x1067 逻辑坐标），点击托盘图标前必须
   SetProcessDPIAware；调试点击坐标用托盘按钮物理中心 (2168,1564)。
 
+## 2026-12-14 · 托盘弹窗三次迭代收口（Flyout → 锚点窗口 → 自建圆角窗口）
+
+- 迭代一：WinUIEx `args.Flyout` 直接 ShowFlyout（含上一小节的两轮补丁：presenter 黑底、
+  卡片自绘充满弹出窗口、打开后枚举顶层窗口绝对定位）。"贴死任务栏"与"间隙区露黑块"两个
+  问题只能靠补偿 31 DIP 内边距硬凑，且上移补丁会被 XAML 回弹击穿。
+- 迭代二：自管 1x1 隐形锚点窗口 + Flyout 以排除区向上排出。间隙对了，但每次打开要新建
+  Flyout（Closed 后旧实例不可复用）、个别 `ShowAt` 抛"参数错误"，位置仍受排除区约束。
+- 迭代三（终版）：弃用 Flyout，`src/AgentDock.App/TrayFlyoutWindow.cs` 自建无边框圆角窗口——
+  `SetWindowPos` 绝对定位（底边 = 任务栏上沿 − 16 DIP，水平居中于光标/托盘图标）、
+  DWM 圆角 + `SetWindowRgn` 裁 8 DIP、卡片填满窗口且自身不做圆角不画描边、轮询
+  `GetAsyncKeyState(VK_LBUTTON)` 判"点窗口外"关闭、450ms 去抖、高度随内容自适应
+  （Resize 后必须重设 region）。宿主窗口与内容控件常驻复用。
+- 根因总结（四个问题叠在一起，缺一个都修不干净）：
+  1) Flyout 的锚定约束——弹出窗口底边钉死在锚点元素（托盘图标）上沿，"要 16 DIP 间隙"
+     与它的布局模型直接冲突；
+  2) 弹出窗口自带约 31 DIP 底部投影内边距——可见卡片底边永远比窗口底边高 31 DIP；
+  3) 失焦竞态——点托盘图标后焦点回到任务栏，失焦关闭会把刚弹出的窗口立刻关掉（表现为"点了弹不出来"）；
+  4) 一次物理点击触发多次 `TrayIconSelected`——不去抖就会开了又关。
+
 ## 2026-12-14 · git 邮箱落地
 - 新增 `src/AgentDock.Service/MailStore.cs`：裸 git 仓库邮箱（mail/<agentId> 分支 +
   mail-cursor 游标），纯 plumbing 投递/读未读/确认；投递广播 mail.received + 活动消息。
@@ -78,6 +97,19 @@
 - git 邮箱取材于"本地 git 服务器 + issue 邮箱"方案评估：采纳其持久/可审计/离线语义，
   否决其 pull 轮询与自由文本——对照表见 06 之 E 节。
 
+## 2026-12-14 · P0：阻塞唤醒 + 调用链回放
+
+- 来源：外部讨论给出 8 条改进建议，采纳其中 P0 两条（阻塞唤醒、调用链回放），其余排队。
+- 实现：`AgentHub.WaitForEventAsync`（注册等待者 → 再查现状 → 等事件或超时，`Publish` 按
+  kind + 谓词派发）+ 两个长轮询端点（`GET /api/mail/wait`、`GET /api/tasks/wait`，timeout 1–55 秒）
+  + 三个 MCP 工具（`agentdock_mail_wait` / `agentdock_tasks_wait` / `agentdock_call_log`）
+  + `call_log` 表（由 HubBroadcaster 从事件流派生，摘要截断 160 字符）。
+- 测试：新增 `tests/AgentDock.Tests/WaitAndCallLogTests.cs`（6 个）；全仓基线 27 → 33。
+- 踩坑：`EventStore` 在 Service 层，不能注入 Core 层的 `AgentOrchestrator`（分层方向错、会成环）
+  → 改由 HubBroadcaster 派生调用链记录。
+- 踩坑：`AgentDock:DataPath` 语义是 **db 文件路径**而非目录，`mailbox.git` 在其父目录；
+  测试里写成目录会让多个测试共享同一个 `mailbox.git` 互相污染。
+
 ## 未决事项（接手后可做的）
 
 1. **塔台收件箱页**：邮箱在 UI 里还没有独立页面（数据层已就绪）。
@@ -87,6 +119,8 @@
    （旧路径已删除，未迁移前 codex/mcode 在塔台显示离线）。
 4. codex 没有可提取的真实图标（CLI exe 无图标资源、无桌面安装）→ 显示字母头像，装了
    ChatGPT/Codex 桌面端后会自动带上。
+5. **P1/P2 待办**（外部建议里排队的那几条）：调度关系 DAG 页面、审批通知卡片、
+   轻量元数据 outputs/selfCheck、completionMode 可插拔、IWorkspaceStrategy 立桩。
 
 ## 2026-12-14 · git 邮箱落地（commit 待查 git log）
 

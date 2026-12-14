@@ -27,9 +27,11 @@
 
 ## 2. MCP 工具面（service 侧）
 
-`src/AgentDock.Service/AgentDockTools.cs` 暴露：agentdock_register / list_agents / detach /
-heartbeat / create_task / state / delegate / wait_task / report_progress / complete_task /
-fail_task / request_input / send_message。描述文本里写死了接入规矩（图标必须真实）——改字段时同步改描述。
+`src/AgentDock.Service/AgentDockTools.cs` 暴露 19 个工具：agentdock_register / list_agents /
+detach / heartbeat / create_task / state / delegate / wait_task / report_progress /
+complete_task / fail_task / request_input / send_message；邮箱 agentdock_mail_send /
+mail_list / mail_ack / mail_wait；长轮询与回放 agentdock_tasks_wait / agentdock_call_log
+（后三者机制见第 8 节）。描述文本里写死了接入规矩（图标必须真实）——改字段时同步改描述。
 
 ## 3. 通用桥（tools/bridge/server.mjs，magpie 式）
 
@@ -73,14 +75,26 @@ fail_task / request_input / send_message。描述文本里写死了接入规矩�
 - StartupTask（uap5）+ AppExecutionAlias（AgentDock.exe）+ runFullTrust 均在清单中。
 - 实测 MSIX 运行时 %LOCALAPPDATA% 写入没有发生虚拟化（App 与 Service 共用真实目录），
   但不要依赖这个观察，代码一律走 Environment.GetFolderPath。
-- 托盘弹窗（终版架构）：不再使用 WinUIEx 的 args.Flyout 展示路径——它把排除区钉死在
-  托盘图标矩形上沿，弹窗必然贴死任务栏，而 XAML 弹窗的回弹又会击穿任何"打开后挪窗口"的
-  补丁方案。终版 = 自管 1x1 隐形锚点窗口：TrayIconSelected 时在光标处放置锚点（位置 =
-  任务栏上沿 - 16 DIP），Flyout 以排除区（锚点上方 48x48）向上排出——可见底边即 16 DIP
-  间隙处，与系统通知一致（实测全列 24 物理像素 = 16 DIP）。宿主窗口（WinUI Window，
-  1x1）与 TrayStatusControl 常驻复用；Flyout 每次打开新建包装（Closed 后旧实例不可复用）；
-  弹窗开着时再点一次托盘图标 = 关闭。已知项：个别 ShowAt 会抛"参数错误"（位置已正确、
-  弹窗仍显示，仅日志记录）。观感：FlyoutPresenter 默认丙烯酸+圆角；内容强制 Dark 主题。
+- 托盘弹窗：**自建无边框圆角悬浮窗口**（`src/AgentDock.App/TrayFlyoutWindow.cs`），
+  宿主 `Window` + `TrayStatusControl` 各一份、常驻复用；不再走 WinUIEx `args.Flyout`。
+  - 为什么弃用 Flyout：Flyout 把弹出窗口的底边钉死在锚定元素（托盘图标）上沿，且弹出窗口
+    自带约 31 DIP 的底部投影内边距——"贴死任务栏"和"露出宿主底色黑块"这两个问题怎么打补丁
+    都会反复出现；"打开后再枚举顶层窗口挪位置"的补丁会被 XAML 回弹击穿。
+  - 定位（`SetWindowPos` 绝对定位，`SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE`）：底边 =
+    任务栏上沿（`FindWindow("Shell_TrayWnd")`）− 16 DIP（实测系统通知卡片即 16 DIP），
+    水平居中于托盘图标（用光标 X 近似），再按显示器工作区四周留 8 DIP 夹取。
+  - 外观：窗口无边框（`OverlappedPresenter.SetBorderAndTitleBar(false,false)`）+ DWM 圆角
+    （`DwmSetWindowAttribute` corner preference）+ `SetWindowRgn`/`CreateRoundRectRgn` 裁
+    8 DIP 圆角兜底；**卡片填满窗口，自身不做圆角、不画描边**——否则卡片圆角外侧会露出窗口
+    底色，观感是个带白边的方框。
+  - 关闭：不装全局钩子、也不用失焦事件（点托盘后焦点回到任务栏，失焦会立刻关掉刚弹出的
+    窗口，表现为"点了弹不出来"）。改为 `DispatcherQueueTimer`（110ms）轮询
+    `GetAsyncKeyState(VK_LBUTTON)` + `GetCursorPos`：左键按下且光标在窗口矩形外 → 关闭；
+    关闭后 700ms 内抑制同一次点击重新打开。`AppWindow.Closing` 拦下改成 `Hide()`。
+  - 去抖：一次物理点击会触发多次 `TrayIconSelected`，450ms 时间窗内只认第一次；弹窗开着时
+    再点托盘图标 = 关闭。
+  - 尺寸：宽固定 360 DIP，高度随内容自适应（`ApplyContentSize`，夹在 120–560 DIP）；
+    `AppWindow.Resize` 之后必须**重设窗口 region**，否则圆角仍按旧尺寸裁。
 - 开机自启动：打包用 MSIX StartupTask（设置 > 应用 > 启动 可见），RequestEnableAsync 会弹系统确认框。
 
 ## 7. Agent 邮箱（git 邮箱）
@@ -88,4 +102,41 @@ fail_task / request_input / send_message。描述文本里写死了接入规矩�
 完整手册见 06-git-mailbox.md。要点：裸仓库 mailbox.git；收件箱分支 mail/<agentId>
 （每邮件一个 commit）；已读游标 mail-cursor/<agentId>；服务单写者；MCP 三工具
 agentdock_mail_send / mail_list / mail_ack；桥转发 bridge_mail_*（agentId 缺省 = 本桥第一个 Agent）；
-测试在 tests/AgentDock.Tests/MailStoreTests.cs（5 个）。
+测试在 tests/AgentDock.Tests/MailStoreTests.cs（5 个）。阻塞版 agentdock_mail_wait 见第 8 节。
+
+## 8. 阻塞唤醒与调用链回放
+
+**动机**：收件箱型 Agent 只能轮询——每轮空拉都白烧一次上下文（token + 延迟），而绝大多数
+轮询本来就无新邮件/新任务。改成服务端挂着等事件，醒来即有货。
+
+**长轮询端点**（`Program.cs`，`timeout` 缺省 25 秒、`Math.Clamp` 到 1–55）：
+
+- `GET /api/mail/wait?agent=<id>&timeout=<1-55秒>`：有未读邮件立即返回未读列表，否则在服务端挂起到超时（返回空列表）。
+- `GET /api/tasks/wait?agent=<id>&timeout=<1-55秒>`：塔台把任务派给该 Agent（`task.created`）时立即返回；
+  无论是否被唤醒，都一并返回该 Agent 当前 Queued/Running/WaitingForInput/WaitingForApproval 的任务与 `signaled` 标记。
+
+**机制**：`AgentHub.WaitForEventAsync(kind, match, timeout, ct)`——注册等待者 → 等事件或超时
+（超时返回 null，取消时自动注销等待者）；`Publish` 时按 kind + 谓词派发唤醒。调用方拿到等待
+任务后**立刻再查一次现状**（`WaitForMailAsync` 查未读、`/api/tasks/wait` 查现有任务），避免
+丢唤醒窗口——顺序必须是「先注册、后查现状」，反过来会漏掉恰好落在缝隙里的事件。
+事件载荷是强类型 record：`MailReceived`（`AgentModels.cs`），不是匿名对象——派生记录靠类型匹配。
+
+**MCP 工具**（service 侧，`AgentDockTools.cs`）：
+
+- `agentdock_mail_wait`（阻塞收邮件，`timeoutSeconds` 缺省 20）
+- `agentdock_tasks_wait`（阻塞等任务）
+- `agentdock_call_log`（查询回放，可按 `kind` / `agentId` 过滤，limit 1–200）
+
+`kind` 取值：`task.submit` / `task.delegate` / `task.complete` / `task.fail` / `task.cancel` /
+`task.nochanges` / `task.invalid` / `mail.send`。
+
+**调用链回放**：SQLite 表 `call_log(id, ts, kind, from_agent, to_agent, ref_id, summary_in,
+summary_out, duration_ms)`，索引 `ix_call_log_ts` / `ix_call_log_agent`。记录**由 HubBroadcaster
+从事件流派生**，不在编排器里埋点：`EventStore` 在 Service 层、`AgentOrchestrator` 在 Core 层，
+反向引用会破坏分层方向。派生规则：`task.created` → submit/delegate（有 ParentTaskId 即 delegate）
++ summary_in；`task.updated` 且 CompletedAt 非空 → complete/fail/cancel/nochanges/invalid +
+summary_out + duration_ms；`mail.received` → mail.send。摘要统一走 `Digest` 截断 160 字符，超长补 `…`。
+
+**注意事项**：`AgentDock:DataPath` 配置的是**数据库文件路径**（例如 `…/agentdock.db`），
+`mailbox.git` 落在它的父目录。测试里必须按这个语义配置（指向 `<临时目录>/agentdock.db`），
+否则多个测试会共享同一个 `mailbox.git` 互相污染。
