@@ -201,8 +201,16 @@ public sealed partial class MainWindow : Window
             _trayFlyoutHost.Activate();
 
             var grid = (Microsoft.UI.Xaml.Controls.Grid)_trayFlyoutHost.Content;
-            grid.ContextFlyout = _trayFlyout;
-            _trayFlyout.ShowAt(grid, new FlyoutShowOptions
+            // WinUI Flyout 关闭后旧实例不可复用——每次打开新建包装（内容控件常驻复用）。
+            var flyout = new Flyout
+            {
+                Content = _trayStatusControl,
+                ShowMode = FlyoutShowMode.Transient,
+            };
+            flyout.Closed += (_, _) => Log("Tray flyout closed");
+            _trayFlyout = flyout;
+            grid.ContextFlyout = flyout;
+            flyout.ShowAt(grid, new FlyoutShowOptions
             {
                 Position = new Windows.Foundation.Point(0, 0),
                 ExclusionRect = new Windows.Foundation.Rect(0, 0, exW / scale, exH / scale),
