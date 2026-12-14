@@ -73,15 +73,14 @@ fail_task / request_input / send_message。描述文本里写死了接入规矩�
 - StartupTask（uap5）+ AppExecutionAlias（AgentDock.exe）+ runFullTrust 均在清单中。
 - 实测 MSIX 运行时 %LOCALAPPDATA% 写入没有发生虚拟化（App 与 Service 共用真实目录），
   但不要依赖这个观察，代码一律走 Environment.GetFolderPath。
-- 托盘弹窗：WinUIEx 把弹窗底边钉在托盘图标矩形上沿（与任务栏零距离）。修复分两层：
-  FlyoutPresenter 背景改黑（WinUIEx 宿主窗体是浅色白底，透明会露白条）+
-  TrayStatusControl 自绘系统同款卡片（强制 Dark 主题、AcrylicBackgroundFillColorDefaultBrush
-  不透明底、SurfaceStroke 边框、8px 圆角）；定位用绝对法——枚举本进程
-  Microsoft.UI.Content.PopupWindowSiteBridge 弹出窗口，GA_ROOT 顶层，
-  窗口底边 = 任务栏上沿 - (gapDip - ShadowPadDip) × scale，其中 ShadowPadDip=31
-  （XAML 弹窗底部自带 31 DIP 投影内边距：窗口矩形比可见卡片大一圈）。Opened 后
-  200ms×15 tick 持续重申定位（对抗 XAML 回弹）。实测卡片可见底边→任务栏上沿
-  ≈ 17 DIP（系统通知 16 DIP）；诊断日志在 ui.log（flyout nudge tick）。
+- 托盘弹窗（终版架构）：不再使用 WinUIEx 的 args.Flyout 展示路径——它把排除区钉死在
+  托盘图标矩形上沿，弹窗必然贴死任务栏，而 XAML 弹窗的回弹又会击穿任何"打开后挪窗口"的
+  补丁方案。终版 = 自管 1x1 隐形锚点窗口：TrayIconSelected 时在光标处放置锚点（位置 =
+  任务栏上沿 - 16 DIP），Flyout 以排除区（锚点上方 48x48）向上排出——可见底边即 16 DIP
+  间隙处，与系统通知一致（实测全列 24 物理像素 = 16 DIP）。宿主窗口（WinUI Window，
+  1x1）与 TrayStatusControl 常驻复用；Flyout 每次打开新建包装（Closed 后旧实例不可复用）；
+  弹窗开着时再点一次托盘图标 = 关闭。已知项：个别 ShowAt 会抛"参数错误"（位置已正确、
+  弹窗仍显示，仅日志记录）。观感：FlyoutPresenter 默认丙烯酸+圆角；内容强制 Dark 主题。
 - 开机自启动：打包用 MSIX StartupTask（设置 > 应用 > 启动 可见），RequestEnableAsync 会弹系统确认框。
 
 ## 7. Agent 邮箱（git 邮箱）
