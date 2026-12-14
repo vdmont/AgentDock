@@ -8,6 +8,8 @@ namespace AgentDock.Tests;
 /// <summary>
 /// git 邮箱（MailStore）测试：裸仓库 + 每收件人一个分支 + 游标确认。
 /// 全部走真实 git CLI（仓库在临时目录，DataPath 一并隔离）。
+/// 注意：AgentDock:DataPath 的语义是**数据库文件路径**，mailbox.git 落在它的父目录；
+/// 这里必须给 …/agentdock.db，否则多个测试会共享同一个邮箱仓库而互相污染。
 /// </summary>
 public sealed class MailStoreTests
 {
@@ -18,7 +20,7 @@ public sealed class MailStoreTests
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["AgentDock:DataPath"] = root
+                ["AgentDock:DataPath"] = Path.Combine(root, "agentdock.db")
             })
             .Build();
         var store = new MailStore(configuration, new AgentHub(), NullLogger<MailStore>.Instance);

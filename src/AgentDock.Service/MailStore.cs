@@ -51,16 +51,23 @@ public sealed class MailStore
     private readonly string _repoPath;
     private readonly AgentHub _hub;
     private readonly ILogger<MailStore> _logger;
+    private readonly EventStore? _callLog;
 
-    public MailStore(IConfiguration configuration, AgentHub hub, ILogger<MailStore> logger)
+    public MailStore(IConfiguration configuration, AgentHub hub, ILogger<MailStore> logger, EventStore? eventStore = null)
     {
         var dataPath = configuration["AgentDock:DataPath"]
+            ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AgentDock", "agentdock.db");
+        var dataDir = Path.GetDirectoryName(dataPath)
             ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AgentDock");
         _repoPath = configuration["AgentDock:MailRepoPath"]
-            ?? Path.Combine(dataPath, "mailbox.git");
+            ?? Path.Combine(dataDir, "mailbox.git");
         _hub = hub;
         _logger = logger;
+        _callLog = eventStore;
     }
+
+    private static string? Digest(string? text) =>
+        string.IsNullOrEmpty(text) ? null : text.Length <= 160 ? text : text[..160] + "…";
 
     public string RepoPath => _repoPath;
 
@@ -120,16 +127,25 @@ public sealed class MailStore
 
                 await GitAsync(["update-ref", branch, commit], cancellationToken: cancellationToken).ConfigureAwait(false);
                 var message = new MailMessage(mailId, commit, fromAgentId, toAgentId, subject, body, inReplyTo, createdAt, Acked: false);
-                _hub.Publish(new AgentDock.Core.HubEvent("mail.received", new
-                {
-                    id = mailId,
-                    from = fromAgentId,
-                    to = toAgentId,
-                    subject,
-                    commit
-                }));
+                _hub.Publish(new AgentDock.Core.HubEvent("mail.received",
+                    new AgentDock.Core.MailReceived(mailId, fromAgentId, toAgentId, subject, commit)));
                 _hub.SendMessage(fromAgentId, toAgentId, AgentDock.Core.AgentMessageKind.System,
                     $"[mail] {subject}", null);
+                if (_callLog is not null)
+                {
+                    try
+                    {
+                        await _callLog.AppendCallLogAsync(
+                            new AgentDock.Core.CallLogEntry(
+                                Guid.NewGuid().ToString("N"), createdAt, "mail.send",
+                                fromAgentId, toAgentId, mailId, Digest(subject), Digest(body), null),
+                            cancellationToken).ConfigureAwait(false);
+                    }
+                    catch (Exception logEx)
+                    {
+                        _logger.LogWarning(logEx, "写入调用链记录失败。");
+                    }
+                }
                 _logger.LogInformation("邮件 {MailId} 已投递给 {To}（commit {Commit}）。", mailId, toAgentId, commit);
                 return message;
             }
@@ -176,6 +192,31 @@ public sealed class MailStore
             result.Add(message with { Acked = ackedShas.Contains(sha) });
         }
         return result;
+    }
+
+    /// <summary>
+    /// 阻塞唤醒：等待该 Agent 收到新邮件（最长 timeout）。
+    /// 先注册等待者、再查未读，避免丢唤醒窗口；已有时立即返回。
+    /// </summary>
+    public async Task<IReadOnlyList<MailMessage>> WaitForMailAsync(
+        string agentId, TimeSpan timeout, CancellationToken cancellationToken = default)
+    {
+        agentId = NormalizeAgentId(agentId);
+        var waitTask = _hub.WaitForEventAsync(
+            "mail.received",
+            payload => payload is AgentDock.Core.MailReceived m
+                && string.Equals(m.To, agentId, StringComparison.OrdinalIgnoreCase),
+            timeout,
+            cancellationToken);
+
+        var unread = await ListAsync(agentId, cancellationToken: cancellationToken).ConfigureAwait(false);
+        if (unread.Count > 0)
+        {
+            return unread;
+        }
+
+        await waitTask.ConfigureAwait(false);
+        return await ListAsync(agentId, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>确认已读：把游标推进到指定 commit（缺省推到当前邮箱头）。</summary>

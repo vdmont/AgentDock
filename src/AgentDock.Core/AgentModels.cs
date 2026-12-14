@@ -91,3 +91,23 @@ public sealed record AgentExecutionResult(
     bool Success,
     string Summary,
     string? Error = null);
+
+/// <summary>mail.received 事件的类型化载荷（阻塞唤醒用）。</summary>
+public sealed record MailReceived(
+    string Id,
+    string From,
+    string To,
+    string Subject,
+    string CommitSha);
+
+/// <summary>调用链回放的一条记录（谁发起、谁接收、入参/结果摘要、耗时）。</summary>
+public sealed record CallLogEntry(
+    string Id,
+    DateTimeOffset Timestamp,
+    string Kind,
+    string FromAgent,
+    string ToAgent,
+    string? RefId,
+    string? SummaryIn,
+    string? SummaryOut,
+    long? DurationMs);

@@ -16,8 +16,40 @@ public sealed class AgentHub
         SingleReader = false,
         AllowSynchronousContinuations = false
     });
+    private readonly ConcurrentDictionary<Guid, EventWaiter> _waiters = new();
 
+    private sealed record EventWaiter(Guid Id, string Kind, Func<object?, bool> Match, TaskCompletionSource<HubEvent> Completion);
+
+    /// <summary>
+    /// 阻塞等待下一个匹配事件（长轮询/阻塞唤醒的地基）。
+    /// 超时返回 null；取消时自动注销等待者。
+    /// </summary>
     public ChannelReader<HubEvent> Events => _events.Reader;
+
+    public async Task<HubEvent?> WaitForEventAsync(
+        string kind,
+        Func<object?, bool> match,
+        TimeSpan timeout,
+        CancellationToken cancellationToken = default)
+    {
+        var waiter = new EventWaiter(
+            Guid.NewGuid(),
+            kind,
+            match,
+            new TaskCompletionSource<HubEvent>(TaskCreationOptions.RunContinuationsAsynchronously));
+        _waiters[waiter.Id] = waiter;
+        try
+        {
+            var completedTask = waiter.Completion.Task;
+            var delayTask = Task.Delay(timeout, cancellationToken);
+            var finished = await Task.WhenAny(completedTask, delayTask).ConfigureAwait(false);
+            return finished == completedTask ? completedTask.Result : null;
+        }
+        finally
+        {
+            _waiters.TryRemove(waiter.Id, out _);
+        }
+    }
 
     public IReadOnlyCollection<AgentInfo> Agents => _agents.Values.OrderBy(x => x.DisplayName).ToArray();
 
@@ -155,5 +187,33 @@ public sealed class AgentHub
             correlationId));
     }
 
-    public void Publish(HubEvent hubEvent) => _events.Writer.TryWrite(hubEvent);
+    public void Publish(HubEvent hubEvent)
+    {
+        _events.Writer.TryWrite(hubEvent);
+        DispatchToWaiters(hubEvent);
+    }
+
+    private void DispatchToWaiters(HubEvent hubEvent)
+    {
+        foreach (var waiter in _waiters.Values)
+        {
+            if (!string.Equals(waiter.Kind, hubEvent.Type, StringComparison.Ordinal))
+            {
+                continue;
+            }
+            bool matched;
+            try
+            {
+                matched = waiter.Match(hubEvent.Payload);
+            }
+            catch
+            {
+                continue;
+            }
+            if (matched && _waiters.TryRemove(waiter.Id, out var registration))
+            {
+                registration.Completion.TrySetResult(hubEvent);
+            }
+        }
+    }
 }

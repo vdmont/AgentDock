@@ -107,6 +107,64 @@ public sealed class EventStore
         await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>追加一条调用链记录（回放用）。</summary>
+    public async Task AppendCallLogAsync(CallLogEntry entry, CancellationToken cancellationToken = default)
+    {
+        await using var connection = new SqliteConnection(_connectionString);
+        await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = """
+            INSERT INTO call_log (id, ts, kind, from_agent, to_agent, ref_id, summary_in, summary_out, duration_ms)
+            VALUES ($id, $ts, $kind, $from_agent, $to_agent, $ref_id, $summary_in, $summary_out, $duration_ms);
+            """;
+        command.Parameters.AddWithValue("$id", entry.Id);
+        command.Parameters.AddWithValue("$ts", entry.Timestamp.ToString("O"));
+        command.Parameters.AddWithValue("$kind", entry.Kind);
+        command.Parameters.AddWithValue("$from_agent", entry.FromAgent);
+        command.Parameters.AddWithValue("$to_agent", entry.ToAgent);
+        command.Parameters.AddWithValue("$ref_id", (object?)entry.RefId ?? DBNull.Value);
+        command.Parameters.AddWithValue("$summary_in", (object?)entry.SummaryIn ?? DBNull.Value);
+        command.Parameters.AddWithValue("$summary_out", (object?)entry.SummaryOut ?? DBNull.Value);
+        command.Parameters.AddWithValue("$duration_ms", (object?)entry.DurationMs ?? DBNull.Value);
+        await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>查询调用链记录（时间倒序）。kind/agent 可选过滤。</summary>
+    public async Task<IReadOnlyList<CallLogEntry>> QueryCallLogAsync(
+        string? kind = null, string? agent = null, int limit = 50, CancellationToken cancellationToken = default)
+    {
+        var entries = new List<CallLogEntry>();
+        await using var connection = new SqliteConnection(_connectionString);
+        await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT id, ts, kind, from_agent, to_agent, ref_id, summary_in, summary_out, duration_ms
+            FROM call_log
+            WHERE ($kind IS NULL OR kind = $kind)
+              AND ($agent IS NULL OR from_agent = $agent OR to_agent = $agent)
+            ORDER BY ts DESC
+            LIMIT $limit;
+            """;
+        command.Parameters.AddWithValue("$kind", (object?)kind ?? DBNull.Value);
+        command.Parameters.AddWithValue("$agent", (object?)agent ?? DBNull.Value);
+        command.Parameters.AddWithValue("$limit", limit);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            entries.Add(new CallLogEntry(
+                reader.GetString(0),
+                DateTimeOffset.Parse(reader.GetString(1)),
+                reader.GetString(2),
+                reader.GetString(3),
+                reader.GetString(4),
+                reader.IsDBNull(5) ? null : reader.GetString(5),
+                reader.IsDBNull(6) ? null : reader.GetString(6),
+                reader.IsDBNull(7) ? null : reader.GetString(7),
+                reader.IsDBNull(8) ? null : reader.GetInt64(8)));
+        }
+        return entries;
+    }
+
     private void Initialize()
     {
         using var connection = new SqliteConnection(_connectionString);
@@ -131,6 +189,19 @@ public sealed class EventStore
                 launch_spec_json TEXT NULL,
                 last_mount_at TEXT NULL
             );
+            CREATE TABLE IF NOT EXISTS call_log (
+                id TEXT PRIMARY KEY,
+                ts TEXT NOT NULL,
+                kind TEXT NOT NULL,
+                from_agent TEXT NOT NULL,
+                to_agent TEXT NOT NULL,
+                ref_id TEXT NULL,
+                summary_in TEXT NULL,
+                summary_out TEXT NULL,
+                duration_ms INTEGER NULL
+            );
+            CREATE INDEX IF NOT EXISTS ix_call_log_ts ON call_log(ts DESC);
+            CREATE INDEX IF NOT EXISTS ix_call_log_agent ON call_log(from_agent, to_agent);
             """;
         command.ExecuteNonQuery();
         EnsureColumn(connection, "agent_registrations", "launch_spec_json", "TEXT");

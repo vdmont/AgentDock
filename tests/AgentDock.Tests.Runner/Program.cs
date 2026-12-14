@@ -84,6 +84,7 @@ foreach (var (type, methods) in testTypes)
             var actual = error is TargetInvocationException tie ? tie.InnerException ?? tie : error;
             failures.Add((name, actual));
             Console.WriteLine($"FAIL  {name}  {actual.GetType().Name}: {actual.Message}");
+            Console.WriteLine(actual.StackTrace);
         }
     }
 }

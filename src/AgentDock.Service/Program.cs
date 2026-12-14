@@ -59,6 +59,27 @@ app.Use(async (context, next) =>
 });
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+
+// 阻塞唤醒：长轮询端点。无新邮件/新任务时在服务端挂起到超时，避免客户端反复空轮询。
+app.MapGet("/api/mail/wait", async (string agent, int? timeout, MailStore mail, CancellationToken cancellationToken) =>
+{
+    var seconds = Math.Clamp(timeout ?? 25, 1, 55);
+    var messages = await mail.WaitForMailAsync(agent, TimeSpan.FromSeconds(seconds), cancellationToken).ConfigureAwait(false);
+    return Results.Ok(new { agent, count = messages.Count, messages });
+});
+app.MapGet("/api/tasks/wait", async (string agent, int? timeout, AgentHub hub, CancellationToken cancellationToken) =>
+{
+    var seconds = Math.Clamp(timeout ?? 25, 1, 55);
+    var signaled = await hub.WaitForEventAsync("task.created",
+        payload => payload is DockTask t && string.Equals(t.AssignedAgentId, agent, StringComparison.OrdinalIgnoreCase),
+        TimeSpan.FromSeconds(seconds), cancellationToken).ConfigureAwait(false);
+    var pending = hub.Tasks
+        .Where(t => string.Equals(t.AssignedAgentId, agent, StringComparison.OrdinalIgnoreCase)
+            && t.Status is DockTaskStatus.Queued or DockTaskStatus.Running
+                or DockTaskStatus.WaitingForInput or DockTaskStatus.WaitingForApproval)
+        .ToArray();
+    return Results.Ok(new { agent, count = pending.Length, tasks = pending, signaled });
+});
 app.MapGet("/api/state", (AgentHub hub) => Results.Ok(new
 {
     agents = hub.Agents,

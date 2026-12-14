@@ -11,13 +11,15 @@ public sealed class AgentDockTools
     private readonly AgentOrchestrator _orchestrator;
     private readonly AgentRegistry _registry;
     private readonly MailStore _mail;
+    private readonly EventStore? _callLog;
 
-    public AgentDockTools(AgentHub hub, AgentOrchestrator orchestrator, AgentRegistry registry, MailStore mail)
+    public AgentDockTools(AgentHub hub, AgentOrchestrator orchestrator, AgentRegistry registry, MailStore mail, EventStore? eventStore = null)
     {
         _hub = hub;
         _orchestrator = orchestrator;
         _registry = registry;
         _mail = mail;
+        _callLog = eventStore;
     }
 
     [McpServerTool(Name = "agentdock_list_agents"), Description("列出 AgentDock 中所有已注册 Agent、在线状态和离线唤醒能力。")]
@@ -223,6 +225,50 @@ public sealed class AgentDockTools
     {
         var (cursor, remaining) = await _mail.AckAsync(agentId, upToCommit, cancellationToken).ConfigureAwait(false);
         return new { agentId, cursor, remaining };
+    }
+
+    [McpServerTool(Name = "agentdock_mail_wait"), Description("阻塞等待自己的邮箱收到新邮件（长轮询）：有新邮件立即返回未读列表，没有则最多等 timeoutSeconds 秒。空闲会话用它替代反复空轮询，省 token。")]
+    public async Task<object> MailWaitAsync(
+        [Description("Agent ID（邮箱属主）。")] string agentId,
+        [Description("最长等待秒数（1–55）。")] int timeoutSeconds = 20,
+        CancellationToken cancellationToken = default)
+    {
+        var timeout = TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, 55));
+        var messages = await _mail.WaitForMailAsync(agentId, timeout, cancellationToken).ConfigureAwait(false);
+        return new { agentId, count = messages.Count, messages };
+    }
+
+    [McpServerTool(Name = "agentdock_tasks_wait"), Description("阻塞等待派发给自己的新任务（长轮询）：塔台一派任务立即返回，没有则最多等 timeoutSeconds 秒。")]
+    public async Task<object> TasksWaitAsync(
+        [Description("Agent ID。")] string agentId,
+        [Description("最长等待秒数（1–55）。")] int timeoutSeconds = 20,
+        CancellationToken cancellationToken = default)
+    {
+        var timeout = TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, 55));
+        await _hub.WaitForEventAsync("task.created",
+            payload => payload is DockTask t && string.Equals(t.AssignedAgentId, agentId, StringComparison.OrdinalIgnoreCase),
+            timeout, cancellationToken).ConfigureAwait(false);
+        var pending = _hub.Tasks
+            .Where(t => string.Equals(t.AssignedAgentId, agentId, StringComparison.OrdinalIgnoreCase)
+                && t.Status is DockTaskStatus.Queued or DockTaskStatus.Running
+                    or DockTaskStatus.WaitingForInput or DockTaskStatus.WaitingForApproval)
+            .ToArray();
+        return new { agentId, count = pending.Length, tasks = pending };
+    }
+
+    [McpServerTool(Name = "agentdock_call_log"), Description("查询调用链回放记录：谁发起、谁接收、入参/结果摘要、耗时（时间倒序）。")]
+    public async Task<object> CallLogAsync(
+        [Description("可选：按 kind 过滤（task.submit / task.delegate / task.complete / task.fail / mail.send）。")] string? kind = null,
+        [Description("可选：按 Agent 过滤（发起或接收任一匹配）。")] string? agentId = null,
+        [Description("返回条数上限（1–200）。")] int limit = 50,
+        CancellationToken cancellationToken = default)
+    {
+        if (_callLog is null)
+        {
+            return new { count = 0, entries = Array.Empty<object>() };
+        }
+        var entries = await _callLog.QueryCallLogAsync(kind, agentId, Math.Clamp(limit, 1, 200), cancellationToken).ConfigureAwait(false);
+        return new { count = entries.Count, entries };
     }
 
     [McpServerTool(Name = "agentdock_send_message"), Description("向另一个 Agent 或用户发送消息。")]
