@@ -43,7 +43,11 @@ public sealed record RemoteTaskPayload(
 
 public sealed record TaskProgressRequest(string AgentId, string Text);
 
-public sealed record TaskCompletionRequest(string AgentId, string Summary);
+public sealed record TaskCompletionRequest(
+    string AgentId,
+    string Summary,
+    string? OutputsJson = null,
+    string? SelfCheck = null);
 
 public sealed record TaskFailureRequest(string AgentId, string Error);
 

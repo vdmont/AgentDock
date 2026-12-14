@@ -97,10 +97,21 @@ public sealed class AgentDockTools
         [Description("Git 仓库路径。")] string repositoryPath,
         [Description("可选标题。")] string? title = null,
         [Description("允许不产生文件变更的分析/审查任务。")] bool allowNoChanges = false,
+        [Description("可选：完成判定模式（fileChanges / summaryOnly / leaderConfirmed），缺省 fileChanges。")] string? completionMode = null,
+        [Description("可选：产出声明（自由 JSON 字符串，不解析不校验，仅用于 dashboard/回放）。")] string? outputsJson = null,
+        [Description("可选：自检结果（自由文本，仅用于 dashboard/回放）。")] string? selfCheck = null,
         CancellationToken cancellationToken = default)
     {
         var task = await _orchestrator.SubmitTaskAsync(
-            new SubmitTaskRequest(leaderAgentId, prompt, repositoryPath, title, allowNoChanges),
+            new SubmitTaskRequest(
+                leaderAgentId,
+                prompt,
+                repositoryPath,
+                title,
+                allowNoChanges,
+                CompletionModeParser.Parse(completionMode),
+                outputsJson,
+                selfCheck),
             cancellationToken).ConfigureAwait(false);
         return task;
     }
@@ -125,10 +136,22 @@ public sealed class AgentDockTools
         [Description("要交给目标 Agent 的具体任务。")] string prompt,
         [Description("可选的任务标题。")] string? title = null,
         [Description("允许不产生文件变更的分析/审查任务。")] bool allowNoChanges = false,
+        [Description("可选：完成判定模式（fileChanges / summaryOnly / leaderConfirmed），缺省 fileChanges。")] string? completionMode = null,
+        [Description("可选：产出声明（自由 JSON 字符串，不解析不校验，仅用于 dashboard/回放）。")] string? outputsJson = null,
+        [Description("可选：自检结果（自由文本，仅用于 dashboard/回放）。")] string? selfCheck = null,
         CancellationToken cancellationToken = default)
     {
         var task = await _orchestrator.DelegateTaskAsync(
-            new DelegateTaskRequest(fromAgentId, toAgentId, prompt, parentTaskId, title, allowNoChanges),
+            new DelegateTaskRequest(
+                fromAgentId,
+                toAgentId,
+                prompt,
+                parentTaskId,
+                title,
+                allowNoChanges,
+                CompletionModeParser.Parse(completionMode),
+                outputsJson,
+                selfCheck),
             cancellationToken).ConfigureAwait(false);
         return task.Id;
     }
@@ -164,14 +187,28 @@ public sealed class AgentDockTools
         _orchestrator.ReportProgress(agentId, taskId, text);
     }
 
-    [McpServerTool(Name = "agentdock_complete_task"), Description("提交非空最终总结；调度中枢会验证真实产出和文件变更后才完成任务。")]
+    [McpServerTool(Name = "agentdock_complete_task"), Description("提交非空最终总结；调度中枢按任务的 completionMode 校验后才完成任务。可附带产出声明与自检结果（仅用于 dashboard/回放，不做内容判断）。")]
     public object CompleteTask(
         [Description("当前 Agent ID。")] string agentId,
         [Description("当前任务 ID。")] string taskId,
-        [Description("最终结果总结。")] string summary)
+        [Description("最终结果总结。")] string summary,
+        [Description("可选：产出声明（自由 JSON 字符串，不解析不校验，仅用于 dashboard/回放）。")] string? outputsJson = null,
+        [Description("可选：自检结果（自由文本，仅用于 dashboard/回放）。")] string? selfCheck = null)
     {
-        var task = _orchestrator.ReportCompletion(agentId, taskId, summary);
-        return new { task.Id, task.Status, task.Result };
+        var task = _orchestrator.ReportCompletion(agentId, taskId, summary, outputsJson, selfCheck);
+        return new { task.Id, task.Status, task.Result, task.CompletionMode, task.OutputsJson, task.SelfCheck };
+    }
+
+    [McpServerTool(Name = "agentdock_confirm_completion"), Description("主 Agent（或用户）确认等待审批的任务完成：leaderConfirmed 模式的任务只有在确认后才置为 Completed。")]
+    public async Task<object> ConfirmCompletionAsync(
+        [Description("确认方 Agent ID（主 Agent 或 user）。")] string confirmerAgentId,
+        [Description("要确认完成的任务 ID。")] string taskId,
+        [Description("可选：确认备注。")] string? note = null,
+        CancellationToken cancellationToken = default)
+    {
+        var task = await _orchestrator.ConfirmCompletionAsync(confirmerAgentId, taskId, note, cancellationToken)
+            .ConfigureAwait(false);
+        return new { task.Id, task.Status, task.Result, task.MergeSummary, task.Error };
     }
 
     [McpServerTool(Name = "agentdock_fail_task"), Description("明确报告当前任务失败并给出原因。")]

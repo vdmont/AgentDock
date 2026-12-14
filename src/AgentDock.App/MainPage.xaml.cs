@@ -407,6 +407,11 @@ public sealed partial class MainPage : Page
         MessageCountText.Text = $"{_messageCount} 条消息";
     }
 
+    private void TraceButton_Click(object sender, RoutedEventArgs e)
+    {
+        Frame?.Navigate(typeof(TracePage));
+    }
+
     private void SettingsButton_Click(object sender, RoutedEventArgs e)
     {
         Frame?.Navigate(typeof(SettingsPage));

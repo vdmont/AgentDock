@@ -61,7 +61,10 @@ public sealed class AgentOrchestrator
             workspace.BranchName,
             DockTaskStatus.Queued,
             DateTimeOffset.UtcNow,
-            AllowNoChanges: request.AllowNoChanges));
+            AllowNoChanges: request.AllowNoChanges,
+            CompletionMode: request.CompletionMode,
+            OutputsJson: request.OutputsJson,
+            SelfCheck: request.SelfCheck));
 
         _hub.SendMessage("user", agent.Id, AgentMessageKind.Task, request.Prompt, task.Id);
         _ = RunTaskAsync(task);
@@ -94,7 +97,10 @@ public sealed class AgentOrchestrator
             DockTaskStatus.Queued,
             DateTimeOffset.UtcNow,
             parent.Id,
-            AllowNoChanges: request.AllowNoChanges));
+            AllowNoChanges: request.AllowNoChanges,
+            CompletionMode: request.CompletionMode,
+            OutputsJson: request.OutputsJson,
+            SelfCheck: request.SelfCheck));
 
         _hub.SendMessage(request.FromAgentId, target.Id, AgentMessageKind.Task, request.Prompt, task.Id, parent.Id);
         _ = RunTaskAsync(task);
@@ -161,7 +167,12 @@ public sealed class AgentOrchestrator
         _hub.SendMessage(agentId, "user", AgentMessageKind.Approval, detail, taskId);
     }
 
-    public DockTask ReportCompletion(string agentId, string taskId, string summary)
+    public DockTask ReportCompletion(
+        string agentId,
+        string taskId,
+        string summary,
+        string? outputsJson = null,
+        string? selfCheck = null)
     {
         var task = RequireAssignedTask(agentId, taskId);
         if (string.IsNullOrWhiteSpace(summary))
@@ -173,10 +184,80 @@ public sealed class AgentOrchestrator
             throw new InvalidOperationException("任务已经结束，不能重复提交完成结果。");
         }
 
-        _hub.UpdateTask(task with { Result = summary.Trim() });
+        // outputsJson / selfCheck 只做记录（dashboard / 回放 / 恢复），不解析、不校验、不参与调度决策。
+        _hub.UpdateTask(task with
+        {
+            Result = summary.Trim(),
+            OutputsJson = string.IsNullOrWhiteSpace(outputsJson) ? task.OutputsJson : outputsJson,
+            SelfCheck = string.IsNullOrWhiteSpace(selfCheck) ? task.SelfCheck : selfCheck
+        });
         var recipient = string.Equals(task.LeaderAgentId, agentId, StringComparison.OrdinalIgnoreCase) ? "user" : task.LeaderAgentId;
         _hub.SendMessage(agentId, recipient, AgentMessageKind.Progress, summary.Trim(), taskId);
         return _hub.GetTask(taskId)!;
+    }
+
+    /// <summary>
+    /// 主 Agent（或用户）确认 leaderConfirmed 模式的任务完成：把 WaitingForApproval 推进到 Completed。
+    /// 若该任务确实产生了文件变更且是根任务，仍复用原有合并路径。
+    /// </summary>
+    public async Task<DockTask> ConfirmCompletionAsync(
+        string confirmerAgentId,
+        string taskId,
+        string? note = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(confirmerAgentId))
+        {
+            throw new InvalidOperationException("确认方 Agent ID 不能为空。");
+        }
+
+        var task = _hub.GetTask(taskId) ?? throw new InvalidOperationException("任务不存在。");
+        if (task.Status != DockTaskStatus.WaitingForApproval)
+        {
+            throw new InvalidOperationException("只有等待审批/确认的任务才能被确认完成。");
+        }
+
+        var summary = task.Result;
+        if (string.IsNullOrWhiteSpace(summary))
+        {
+            throw new InvalidOperationException("任务没有可确认的完成总结。");
+        }
+
+        var (hasChanges, probeError) = await TryTaskHasChangesAsync(task).ConfigureAwait(false);
+        var message = string.IsNullOrWhiteSpace(note)
+            ? $"已确认任务完成：{summary.Trim()}"
+            : $"已确认任务完成：{summary.Trim()}{Environment.NewLine}{note.Trim()}";
+
+        if (task.ParentTaskId is null && hasChanges)
+        {
+            _hub.UpdateTask(task with { Status = DockTaskStatus.Merging, Error = null });
+            await MergeTaskAsync(_hub.GetTask(task.Id)!).ConfigureAwait(false);
+            var finalized = _hub.GetTask(task.Id)!;
+            if (finalized.Status == DockTaskStatus.Completed)
+            {
+                _hub.CompleteAgent(task.AssignedAgentId, summary);
+                _hub.SendMessage(confirmerAgentId, task.AssignedAgentId, AgentMessageKind.Result, message, task.Id);
+            }
+            else
+            {
+                _hub.SetState(task.AssignedAgentId, AgentStatus.Error, finalized.Error, task.Id);
+                _hub.SendMessage(confirmerAgentId, task.AssignedAgentId, AgentMessageKind.System, finalized.Error ?? "任务合并失败。", task.Id);
+            }
+            return _hub.GetTask(task.Id)!;
+        }
+
+        var completed = _hub.UpdateTask(task with
+        {
+            Status = DockTaskStatus.Completed,
+            Error = null,
+            CompletedAt = DateTimeOffset.UtcNow,
+            MergeSummary = probeError is null
+                ? "主 Agent 已确认完成。"
+                : $"主 Agent 已确认完成；未能探测工作区变更，未执行合并：{probeError}"
+        });
+        _hub.CompleteAgent(task.AssignedAgentId, summary);
+        _hub.SendMessage(confirmerAgentId, task.AssignedAgentId, AgentMessageKind.Result, message, task.Id);
+        return completed;
     }
 
     public DockTask ReportFailure(string agentId, string taskId, string error)
@@ -271,8 +352,12 @@ public sealed class AgentOrchestrator
                 return;
             }
 
-            var hasChanges = await TaskHasChangesAsync(current).ConfigureAwait(false);
-            if (!hasChanges && !current.AllowNoChanges)
+            // 只有默认的 fileChanges 模式才去探测真实文件变更；summaryOnly / leaderConfirmed 不碰工作区。
+            var hasChanges = current.CompletionMode == CompletionMode.FileChanges
+                && await TaskHasChangesAsync(current).ConfigureAwait(false);
+            var outcome = CompletionPolicy.Evaluate(current.CompletionMode, summary, hasChanges, current.AllowNoChanges);
+
+            if (outcome == CompletionOutcome.NoChanges)
             {
                 var noChanges = _hub.UpdateTask(current with
                 {
@@ -284,6 +369,21 @@ public sealed class AgentOrchestrator
                 });
                 _hub.SetState(task.AssignedAgentId, AgentStatus.Error, noChanges.Error, task.Id);
                 _hub.SendMessage(task.AssignedAgentId, "user", AgentMessageKind.System, noChanges.Error!, task.Id);
+                return;
+            }
+
+            if (outcome == CompletionOutcome.AwaitLeaderConfirmation)
+            {
+                // leaderConfirmed：总结非空只代表"可以提交确认"，不直接算完成。
+                var pending = _hub.UpdateTask(current with
+                {
+                    Status = DockTaskStatus.WaitingForApproval,
+                    Result = summary,
+                    Error = "等待主 Agent 确认完成。",
+                    RawOutput = string.Join(Environment.NewLine, rawOutput)
+                });
+                _hub.SetState(task.AssignedAgentId, AgentStatus.AwaitingApproval, pending.Error, task.Id);
+                _hub.SendMessage(task.AssignedAgentId, task.LeaderAgentId, AgentMessageKind.Approval, summary, task.Id);
                 return;
             }
 
@@ -316,7 +416,9 @@ public sealed class AgentOrchestrator
                 Result = summary,
                 RawOutput = string.Join(Environment.NewLine, rawOutput),
                 CompletedAt = DateTimeOffset.UtcNow,
-                MergeSummary = task.ParentTaskId is null ? "只读任务，无文件变更。" : null
+                MergeSummary = current.CompletionMode == CompletionMode.SummaryOnly
+                    ? "summaryOnly：总结非空即完成，不要求文件变更。"
+                    : task.ParentTaskId is null ? "只读任务，无文件变更。" : null
             });
             _hub.CompleteAgent(task.AssignedAgentId, summary);
             _hub.SendMessage(task.AssignedAgentId, task.LeaderAgentId, AgentMessageKind.Result, summary, task.Id);
@@ -465,6 +567,23 @@ public sealed class AgentOrchestrator
         return false;
     }
 
+    /// <summary>
+    /// 确认完成时的"是否需要合并"探测：探测失败不阻断确认（确认本身只是状态推进），
+    /// 但会把失败原因写进 MergeSummary，避免静默丢产出。
+    /// </summary>
+    private async Task<(bool HasChanges, string? ProbeError)> TryTaskHasChangesAsync(DockTask task)
+    {
+        try
+        {
+            return (await TaskHasChangesAsync(task).ConfigureAwait(false), null);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "确认任务 {TaskId} 时无法探测工作区变更，按无变更处理。", task.Id);
+            return (false, ex.Message);
+        }
+    }
+
     private IAgentAdapter RequireAdapter(string agentId)
     {
         if (!_adapters.TryGetValue(agentId, out var adapter))
@@ -509,6 +628,12 @@ public sealed class AgentOrchestrator
         var changeRequirement = task.AllowNoChanges
             ? "本任务允许不修改文件；完成后仍必须给出非空、可验证的总结。"
             : "本任务必须产生可验证的文件变更；如果只是分析或审查，请明确说明并请求以 allowNoChanges=true 重新提交。";
+        var completionRequirement = task.CompletionMode switch
+        {
+            CompletionMode.SummaryOnly => "本任务的完成判定为 summaryOnly：只要求非空、可验证的总结，不要求文件变更。",
+            CompletionMode.LeaderConfirmed => "本任务的完成判定为 leaderConfirmed：提交非空总结后进入等待主 Agent 确认，确认通过才算完成。",
+            _ => "本任务的完成判定为 fileChanges：必须有真实文件变更，或由任务显式声明 allowNoChanges。"
+        };
         return $"""
             你是 AgentDock 中的{role}。
             你的 Agent ID：{task.AssignedAgentId}
@@ -525,6 +650,7 @@ public sealed class AgentOrchestrator
 
             请只修改当前工作区，不要直接操作主仓库。
             {changeRequirement}
+            {completionRequirement}
             完成后给出简洁、可验证的总结。
             """;
     }

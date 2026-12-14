@@ -16,6 +16,7 @@ public sealed class AgentDockClient : IAsyncDisposable
     private readonly ConcurrentDictionary<string, AgentViewModel> _agents = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentQueue<AgentMessage> _messages = new();
     private readonly SemaphoreSlim _connectLock = new(1, 1);
+    private IReadOnlyList<DockTask> _tasks = Array.Empty<DockTask>();
 
     public AgentDockClient()
     {
@@ -64,6 +65,9 @@ public sealed class AgentDockClient : IAsyncDisposable
 
     public IReadOnlyCollection<AgentMessage> CurrentMessages => _messages.ToArray();
 
+    /// <summary>最近一次从 /api/state 读到的任务列表（调度拓扑页使用）。</summary>
+    public IReadOnlyList<DockTask> CurrentTasks => _tasks;
+
     public async Task<Dictionary<string, AgentViewModel>> ConnectAsync(CancellationToken cancellationToken = default)
     {
         await _connectLock.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -107,7 +111,18 @@ public sealed class AgentDockClient : IAsyncDisposable
             _messages.Enqueue(message);
         }
 
+        _tasks = state.Tasks;
+
         return agents;
+    }
+
+    /// <summary>只读拉取任务列表：复用 GET /api/state，不新增端点。</summary>
+    public async Task<IReadOnlyList<DockTask>> FetchTasksAsync(CancellationToken cancellationToken = default)
+    {
+        var state = await _http.GetFromJsonAsync<StatePayload>("/api/state", _jsonOptions, cancellationToken).ConfigureAwait(false)
+            ?? new StatePayload(Array.Empty<AgentInfo>(), Array.Empty<AgentState>(), Array.Empty<DockTask>(), Array.Empty<AgentMessage>());
+        _tasks = state.Tasks;
+        return _tasks;
     }
 
     public async Task<DockTask> SubmitTaskAsync(string leaderAgentId, string prompt, string repositoryPath, bool allowNoChanges = false)

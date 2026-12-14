@@ -172,7 +172,7 @@ app.MapPost("/api/tasks/{taskId}/progress", (string taskId, TaskProgressRequest 
 });
 app.MapPost("/api/tasks/{taskId}/complete", (string taskId, TaskCompletionRequest request, AgentOrchestrator orchestrator) =>
 {
-    var task = orchestrator.ReportCompletion(request.AgentId, taskId, request.Summary);
+    var task = orchestrator.ReportCompletion(request.AgentId, taskId, request.Summary, request.OutputsJson, request.SelfCheck);
     return Results.Ok(task);
 });
 app.MapPost("/api/tasks/{taskId}/failure", (string taskId, TaskFailureRequest request, AgentOrchestrator orchestrator) =>
