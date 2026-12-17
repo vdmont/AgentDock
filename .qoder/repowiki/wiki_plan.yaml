@@ -1,0 +1,35 @@
+version: 1
+knowledgecard:
+  notes:
+    # —— 读者与卡片骨架 ——
+    - text: "卡片面向接手本仓库的开发 Agent：写架构分层、协议契约、模块职责、扩展方式与踩坑，不复述 README 的安装与使用说明。正文用简体中文，标识符、命令、路径、协议字段保持原样。"
+    - text: "每张模块卡写清五件事：职责与边界、对外契约（MCP 工具 / HTTP 端点 / 配置项）、关键不变量、扩展方式、已知坑。不写空泛总结。"
+
+    # —— 复用 docs/wiki，省 token ——
+    - text: "docs/wiki/00–06 是人工维护的权威文档：涉及总览、目录职责、构建发布、协议机制、时间线时，优先引用其结论并标注来源（如「见 docs/wiki/03-protocols.md 第 8 节」），不要从代码重新推导。"
+    - text: "docs/wiki 可能滞后于代码（最近提交 0b712c6 新增 TracePage 调度拓扑、CompletionPolicy、completionMode/outputs/selfCheck、agentdock_confirm_completion，尚未回写 01/03）。与代码冲突时以代码为准，并在卡片里注明「wiki 待同步」。"
+
+    # —— 模块边界：按业务能力，不按目录 ——
+    - text: "模块按业务能力划分，不按目录或程序集划分；一个能力跨多层时，在卡片里写清它在 Core / Service / App / connector / tools 各层的落点。"
+    - text: "能力清单（每个一张模块卡）：注册与心跳、任务委派与完成判定、worktree 隔离与合并、Agent 邮箱、阻塞唤醒与调用链回放、图标管线、通用桥接入、塔台 UI 与托盘、持久化与事件广播、MSIX 打包与发布。"
+    - text: "模块关系按运行时依赖方向写 depends_on：App → Service → Core；connector 与 tools/bridge 通过 HTTP + MCP 调 Service。dsh/agentdock-mcp-bundle 不单独成模块，作为「通用桥接入」的示例写进该卡。"
+
+    # —— 铁律与分层方向（代码里推不出来的强约束）——
+    - text: "铁律必须写进相关卡片的规约：图标只用宿主软件真实图标（vendor-icon 提取），禁止手绘或生成，失败回退字母头像；塔台不探测 Agent 私有安装路径，接入新 Agent 只在 tools/bridge/agents/ 加一份 JSON、不写代码；令牌不进配置、不进对话、不进仓库，连接器从 %LOCALAPPDATA%\\AgentDock\\service-token 自读；服务只绑回环 127.0.0.1:18765。"
+    - text: "分层方向不可逆：EventStore 与 HubBroadcaster 在 Service 层，AgentOrchestrator 与 AgentHub 在 Core 层，禁止跨层反向引用。call_log 由 HubBroadcaster 从事件流派生，不在编排器里埋点。"
+
+    # —— 关键语义 ——
+    - text: "完成判定可插拔：CompletionMode 取 fileChanges（缺省，需真实文件变更或显式 allowNoChanges）/ summaryOnly / leaderConfirmed（必须经 agentdock_confirm_completion 才置 Completed）；三模式共同前置是非空总结。outputs 与 selfCheck 是自由 JSON/文本，只用于 dashboard 与回放，不做内容校验。"
+    - text: "Agent 邮箱是裸 git 仓库 mailbox.git：收件箱分支 mail/<agentId>（每封邮件一个 commit）、已读游标 mail-cursor/<agentId>、服务侧单写者；只用 git plumbing 投递、读未读、确认，不做 pull 轮询。"
+
+    # —— 可迁移的坑（换机器仍成立）——
+    - text: "必须记录的跨机器坑：MSIX 构建期 PRI 要作为包根 resources.pri（winapp --skip-pri），否则 XAML 解析崩溃 0xc000027b；AgentDock:DataPath 是数据库文件路径而非目录，mailbox.git 落在其父目录；长轮询必须「先注册等待者、再查现状」，顺序反了会漏掉缝隙里的事件；vendor-icon 的 nIconSize 是 MAKELONG(small, large)，弄反只拿到 16px。"
+    - text: "托盘弹窗是自建无边框圆角窗口（src/AgentDock.App/TrayFlyoutWindow.cs），已弃用 WinUIEx Flyout：底边 = 任务栏上沿 − 16 DIP、450ms 去抖、AppWindow.Resize 之后必须重设窗口 region。不要把它「优化」回 Flyout 方案。"
+    - text: "测试在沙箱里不能用 dotnet test，改用 tests/AgentDock.Tests.Runner 反射宿主按顺序跑全部 [Fact]（宿主自愈 TEMP 到工作区）；当前基线 40 个测试。"
+
+    # —— 技术栈 ——
+    - text: "技术栈固定：.NET 11（App 为 net11.0-windows10.0.26100.0）、ASP.NET Core + SignalR + SQLite、WinUI 3 + WinUIEx、Node ESM 连接器与桥、MSIX 自包含打包（winapp CLI 签名）。具体版本以 csproj 与 package.json 为准。"
+
+    # —— 排除项 ——
+    - text: "不写机器与账号相关事实：本机绝对路径、已安装 MSIX 版本与 PFN、签名证书、DSH profile 位置、GitHub 远端与 release 信息一律留在 docs/wiki/05-environment-notes.md，卡片只引用文件名。"
+    - text: "不写路线图与未决事项（docs/wiki/04-history.md 的未决清单），卡片只描述当前已落地的实现；不写入任何令牌、证书或个人信息。"
