@@ -9,11 +9,8 @@
 
     <!-- 托盘弹窗内容：由 TrayFlyoutWindow（自建无边框窗口）承载。
          宽度由窗口决定（360 DIP），高度随内容自适应；材质与圆角由窗口提供
-         （系统亚克力 + DWM 圆角），所以这里不再画多余边框，避免出现"卡片套卡片"。 -->
-    <UserControl.RequestedTheme>
-        <ElementTheme>Dark</ElementTheme>
-    </UserControl.RequestedTheme>
-    <Grid Padding="14" RowSpacing="12">
+         （系统亚克力 + DWM 圆角），所以这里不画底色与边框，主题跟随系统。 -->
+    <Grid Padding="16" RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <!-- 窗口高度随内容自适应，所以这里不能用 * 行（会被压成 0 高度导致内容全丢）。 -->
@@ -21,19 +18,27 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <StackPanel Orientation="Horizontal" Spacing="8">
-            <Image Width="34" Height="34" Source="ms-appx:///Assets/AppIcon.ico" />
-            <TextBlock Text="AgentDock" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
-            <Grid />
-            <Ellipse x:Name="ConnectionDot" Width="7" Height="7" Fill="#94A3B8" VerticalAlignment="Center" />
-            <TextBlock x:Name="ConnectionText" Text="连接中…" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
-            <Button x:Name="RefreshButton" Width="32" Height="32" Padding="0" Click="RefreshButton_Click" ToolTipService.ToolTip="刷新">
+        <Grid Grid.Row="0" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Image Grid.Column="0" Width="28" Height="28" Source="ms-appx:///Assets/AppIcon.ico" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="AgentDock" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <Ellipse Grid.Column="3" x:Name="ConnectionDot" Width="7" Height="7" Fill="#94A3B8" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="4" x:Name="ConnectionText" Text="连接中…" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+            <Button Grid.Column="5" x:Name="RefreshButton" Width="30" Height="30" Padding="0" Style="{StaticResource SubtleButtonStyle}" Click="RefreshButton_Click" ToolTipService.ToolTip="刷新">
                 <SymbolIcon Symbol="Refresh" />
             </Button>
-            <Button x:Name="CloseButton" Width="32" Height="32" Padding="0" Click="CloseButton_Click" ToolTipService.ToolTip="关闭">
+            <Button Grid.Column="6" x:Name="CloseButton" Width="30" Height="30" Padding="0" Style="{StaticResource SubtleButtonStyle}" Click="CloseButton_Click" ToolTipService.ToolTip="关闭">
                 <SymbolIcon Symbol="Cancel" />
             </Button>
-        </StackPanel>
+        </Grid>
 
         <ScrollViewer Grid.Row="1" MaxHeight="380" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Spacing="14">
@@ -45,8 +50,6 @@
             </StackPanel>
         </ScrollViewer>
 
-        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
-            <Button x:Name="OpenFullButton" Content="打开完整面板" Click="OpenFullButton_Click" HorizontalAlignment="Stretch" />
-        </StackPanel>
+        <Button Grid.Row="2" x:Name="OpenFullButton" Content="打开完整面板" Click="OpenFullButton_Click" HorizontalAlignment="Stretch" />
     </Grid>
 </UserControl>

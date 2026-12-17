@@ -20,6 +20,9 @@ public sealed partial class TrayStatusControl : UserControl
     public event Action? OpenFullPanelRequested;
     public event Action? CloseRequested;
 
+    /// <summary>内容行数变化后触发，宿主窗口据此重新按期望高度定尺寸。</summary>
+    public event Action? ContentChanged;
+
     public TrayStatusControl(AgentDockClient client)
     {
         _client = client;
@@ -138,6 +141,7 @@ public sealed partial class TrayStatusControl : UserControl
                 FontSize = 12,
                 Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
             });
+            ContentChanged?.Invoke();
             return;
         }
 
@@ -148,6 +152,8 @@ public sealed partial class TrayStatusControl : UserControl
             AgentPanel.Children.Add(row);
             _ = LoadAgentIconAsync(agent);
         }
+
+        ContentChanged?.Invoke();
     }
 
     /// <summary>异步加载 Agent 注册的图标；未提供或失败时保持字母头像。</summary>
@@ -291,6 +297,8 @@ public sealed partial class TrayStatusControl : UserControl
                 MaxLines = 2
             });
         }
+
+        ContentChanged?.Invoke();
     }
 
     private void AddMessage(AgentMessage message)

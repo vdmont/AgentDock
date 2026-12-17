@@ -134,3 +134,23 @@
 - 新增 `docs/wiki/06-git-mailbox.md`（git 手册到操作说明级别 + 邮箱设计）与根 AGENTS.md。
 - git 邮箱取材于"本地 git 服务器 + issue 邮箱"方案评估：采纳其持久/可审计/离线语义，
   否决其 pull 轮询与自由文本——见 06 之 E 节对照表。
+
+## 2026-12-17 · 托盘弹窗对齐系统弹层观感（第二轮重做）
+
+- 起因：用户反馈弹窗"永远比 Windows 默认弹窗差一截"。截图比对后确认差在：直角（region 裁出的锯齿角）、
+  没有投影、一条浅色描边、强制深色主题、弹出无动画、没有 Esc、内容被窗口高度裁掉。
+- 做法：`TrayFlyoutWindow` 保留窗口的**标准框架**（圆角/投影/描边全交给 DWM），标题栏在 WndProc 里用
+  `WM_NCCALCSIZE` 返回 0 抹掉，样式摘掉 `WS_CAPTION|WS_SYSMENU|最小化|最大化框`（否则 DWM 会在右上角
+  画系统按钮）；`WM_NCHITTEST` 恒 `HTCLIENT`、`WM_SYSCOMMAND` 挡掉 `SC_SIZE|SC_MOVE|SC_MAXIMIZE`。
+  位置与尺寸按 `DWMWA_EXTENDED_FRAME_BOUNDS` 可见矩形算，窗口置顶（`HWND_TOPMOST`），
+  描边色按主题取 #464646 / #D2D2D2。
+- 内容控件：`TrayStatusControl` 去掉强制 Dark（跟随系统主题），标题栏按钮右对齐（Grid `*` 撑开）并改
+  SubtleButtonStyle，底部按钮铺满宽度；行数变化抛 `ContentChanged`，让宿主窗口重新按期望高度定尺寸。
+- 行为：弹出 170ms 上滑 + 淡入、收起 90ms；关闭改为 40ms 轮询 Esc（读 `GetAsyncKeyState` 低位，
+  窗口没拿到焦点也生效）+ 窗口外左键；高度按 `Measure` 期望高度（120–560 DIP 夹取）。
+- 踩坑：`OverlappedPresenter.SetBorderAndTitleBar(false,false)` 会摘掉 `WS_THICKFRAME`，圆角与投影一起没了；
+  手动把样式补回去也会被演示器在展示/缩放后 1 秒内还原（实测补了也白补）。`SetWindowRgn` 裁圆角则吃掉
+  DWM 投影并把圆角裁成锯齿——两条路都堵死，只能走"保留框架 + 抹掉非客户区"。
+- 验证：截图确认圆角/描边/投影到位（投影用"关掉弹窗前后像素差分"确认，卡片外约 38px 内有衰减梯度）、
+  内容不再被裁；点窗口外关闭与 Esc 关闭实测生效。托盘图标在未打包的 dev 构建里没注册，
+  弹窗路径靠临时 `AGENTDOCK_DEBUG_FLYOUT=1` 钩子验证，验证完已删除。

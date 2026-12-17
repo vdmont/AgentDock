@@ -43,8 +43,8 @@
 | `MainWindow.xaml(.cs)` | 主窗口 + WinUIEx 托盘（TrayIconSelected 弹出 TrayStatusControl）；图标用绝对路径（打包后 cwd 是 system32） |
 | `MainPage.xaml(.cs)` | 监控塔台视图：Agent 列表 + 活动流（无任务表单）；头像优先显示注册图标 |
 | `SettingsPage.xaml(.cs)` | 设置中心：一键启动/开机自启动(StartupTask)/启动行为/桌面快捷方式/数据目录 |
-| `TrayStatusControl.xaml(.cs)` | 托盘弹窗内容控件（深色卡片；宽度 360 DIP 与圆角由 TrayFlyoutWindow 决定，高度随内容自适应） |
-| `TrayFlyoutWindow.cs` | **托盘弹窗宿主**：自建无边框圆角悬浮窗口，取代 WinUIEx Flyout；SetWindowPos 绝对定位（底边 = 任务栏上沿 − 16 DIP）、SetWindowRgn 裁圆角、点击窗口外关闭、450ms 去抖（见 03 第 6 节） |
+| `TrayStatusControl.xaml(.cs)` | 托盘弹窗内容控件（跟随系统主题；宽度 360 DIP 与圆角由 TrayFlyoutWindow 决定，高度随内容自适应，行数变化时抛 ContentChanged） |
+| `TrayFlyoutWindow.cs` | **托盘弹窗宿主**：自建悬浮窗口，取代 WinUIEx Flyout；保留标准框架让 DWM 画圆角/投影/描边，标题栏用 WM_NCCALCSIZE 抹掉；SetWindowPos 绝对定位（底边 = 任务栏上沿 − 16 DIP）、轮询 Esc/点击窗口外关闭、450ms 去抖（见 03 第 6 节） |
 | `AppSettings.cs` | 设置持久化（%LOCALAPPDATA%\AgentDock\settings.json） |
 | `ShortcutManager.cs` | 桌面/启动文件夹快捷方式（打包走别名或 shell:AppsFolder AUMID） |
 | `AutostartManager.cs` | 开机自启动：打包用 MSIX StartupTask（TaskId=AgentDockAutostart），未打包回退启动文件夹 |
