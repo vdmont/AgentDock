@@ -164,6 +164,8 @@ public sealed partial class MainPage : Page
         rowState.IconImage.Source = source;
         rowState.IconImage.Visibility = Visibility.Visible;
         rowState.LetterAvatar.Visibility = Visibility.Collapsed;
+        // 有真实图标就不垫底色：图标自己就是头像，再套一层色块反而多余。
+        rowState.Tile.Background = null;
     }
 
     private Border CreateAgentRow(AgentViewModel agent)
@@ -189,13 +191,11 @@ public sealed partial class MainPage : Page
             Height = 46,
             VerticalAlignment = VerticalAlignment.Center
         };
-        var circle = new Border
+        var tile = new Border
         {
             Width = 46,
             Height = 46,
-            CornerRadius = new CornerRadius(23),
-            BorderThickness = new Thickness(1.5),
-            BorderBrush = new SolidColorBrush(accent),
+            CornerRadius = new CornerRadius(8),
             Background = new SolidColorBrush(ColorHelper.FromArgb(38, accent.R, accent.G, accent.B))
         };
         var glyph = new TextBlock
@@ -215,8 +215,8 @@ public sealed partial class MainPage : Page
             VerticalAlignment = VerticalAlignment.Center,
             Visibility = Visibility.Collapsed
         };
-        circle.Child = new Grid { Children = { glyph, iconImage } };
-        avatar.Children.Add(circle);
+        tile.Child = new Grid { Children = { glyph, iconImage } };
+        avatar.Children.Add(tile);
         var badge = CreateStatusBadge(agent.State.Status);
         badge.Width = 20;
         badge.Height = 20;
@@ -260,7 +260,7 @@ public sealed partial class MainPage : Page
         grid.Children.Add(textPanel);
 
         row.Child = grid;
-        row.Tag = new AgentRowState { LatestInfo = agent.Info, LetterAvatar = glyph, IconImage = iconImage };
+        row.Tag = new AgentRowState { LatestInfo = agent.Info, LetterAvatar = glyph, IconImage = iconImage, Tile = tile };
         ToolTipService.SetToolTip(row, BuildToolTip(agent));
         return row;
     }
@@ -270,6 +270,7 @@ public sealed partial class MainPage : Page
         public AgentInfo LatestInfo { get; init; } = null!;
         public TextBlock LetterAvatar { get; init; } = null!;
         public Image IconImage { get; init; } = null!;
+        public Border Tile { get; init; } = null!;
     }
 
     private ToolTip BuildToolTip(AgentViewModel agent)

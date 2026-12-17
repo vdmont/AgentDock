@@ -163,7 +163,8 @@
 ## 2026-12-18 · 头像改圆角矩形 + 托盘图标"升级后消失"的坑
 
 - 托盘弹窗里的 Agent 头像：去掉外圈描边，圆框改圆角矩形（8 DIP）；注册了真实图标的 Agent 直接铺图标、
-  不再垫色块（`TrayStatusControl.LoadAgentIconAsync` 把底色清掉）。主窗口列表还是旧的圆形样式，未动。
+  不再垫色块（`TrayStatusControl.LoadAgentIconAsync` 把底色清掉）。主窗口 Agent 列表（`MainPage.CreateAgentRow`）
+  同步改成同一套样式，两处保持一致。
 - **坑**：Windows 的托盘图标显示设置按"可执行文件路径"记，而 MSIX 路径带版本号
   （`HKCU\Control Panel\NotifyIconSettings\<GUID>` 的 `IsPromoted`）。每次升版本重装，Windows 会新建一条
   记录并默认不显示，图标掉进"隐藏的图标"——表现为"升级完图标没了"。装完新版本要把新记录的
