@@ -177,6 +177,8 @@ public sealed partial class TrayStatusControl : UserControl
         rowState.IconImage.Source = source;
         rowState.IconImage.Visibility = Visibility.Visible;
         rowState.LetterAvatar.Visibility = Visibility.Collapsed;
+        // 有真实图标就不垫底色：图标自己就是头像，再套一层色块反而多余。
+        rowState.Tile.Background = null;
     }
 
     private FrameworkElement CreateAgentRow(AgentViewModel agent)
@@ -192,13 +194,11 @@ public sealed partial class TrayStatusControl : UserControl
             Height = 42,
             Margin = new Thickness(0, 0, 0, 4)
         };
-        var circle = new Border
+        var tile = new Border
         {
             Width = 42,
             Height = 42,
-            CornerRadius = new CornerRadius(21),
-            BorderThickness = new Thickness(1.5),
-            BorderBrush = new SolidColorBrush(accent),
+            CornerRadius = new CornerRadius(8),
             Background = new SolidColorBrush(ColorHelper.FromArgb(38, accent.R, accent.G, accent.B))
         };
         var glyph = new TextBlock
@@ -212,14 +212,14 @@ public sealed partial class TrayStatusControl : UserControl
         };
         var iconImage = new Image
         {
-            Width = 26,
-            Height = 26,
+            Width = 32,
+            Height = 32,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             Visibility = Visibility.Collapsed
         };
-        circle.Child = new Grid { Children = { glyph, iconImage } };
-        avatar.Children.Add(circle);
+        tile.Child = new Grid { Children = { glyph, iconImage } };
+        avatar.Children.Add(tile);
         var badge = CreateStatusBadge(agent.State.Status);
         badge.Width = 20;
         badge.Height = 20;
@@ -254,7 +254,7 @@ public sealed partial class TrayStatusControl : UserControl
         Grid.SetColumn(textPanel, 1);
         row.Children.Add(textPanel);
 
-        row.Tag = new AgentRowState { LatestInfo = agent.Info, LetterAvatar = glyph, IconImage = iconImage };
+        row.Tag = new AgentRowState { LatestInfo = agent.Info, LetterAvatar = glyph, IconImage = iconImage, Tile = tile };
 
         ToolTipService.SetToolTip(row, new ToolTip
         {
@@ -268,6 +268,7 @@ public sealed partial class TrayStatusControl : UserControl
         public AgentInfo LatestInfo { get; init; } = null!;
         public TextBlock LetterAvatar { get; init; } = null!;
         public Image IconImage { get; init; } = null!;
+        public Border Tile { get; init; } = null!;
     }
 
     private void RebuildMessages(IReadOnlyCollection<AgentMessage> messages)

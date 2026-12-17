@@ -159,3 +159,14 @@
   据此把描边改成 #3B3B3B、间隙改成 12 DIP（18px）。
 - 装好的 MSIX 是 1.0.1.0，跑的还是旧弹窗代码；旧代码弹窗不置顶，点托盘图标后窗口被当前应用盖住，
   表现为"点了没反应"。新代码用 `HWND_TOPMOST` 修掉，必须重新打包安装才生效。
+
+## 2026-12-18 · 头像改圆角矩形 + 托盘图标"升级后消失"的坑
+
+- 托盘弹窗里的 Agent 头像：去掉外圈描边，圆框改圆角矩形（8 DIP）；注册了真实图标的 Agent 直接铺图标、
+  不再垫色块（`TrayStatusControl.LoadAgentIconAsync` 把底色清掉）。主窗口列表还是旧的圆形样式，未动。
+- **坑**：Windows 的托盘图标显示设置按"可执行文件路径"记，而 MSIX 路径带版本号
+  （`HKCU\Control Panel\NotifyIconSettings\<GUID>` 的 `IsPromoted`）。每次升版本重装，Windows 会新建一条
+  记录并默认不显示，图标掉进"隐藏的图标"——表现为"升级完图标没了"。装完新版本要把新记录的
+  `IsPromoted` 置 1，否则用户点不到图标。
+- 打包安装流程：`scripts/release-msix.ps1` → `Add-AppxPackage -ForceApplicationShutdown`；
+  版本号在 `src/AgentDock.App/Package.appxmanifest`，不升版本号装不上去。
