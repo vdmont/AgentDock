@@ -17,7 +17,7 @@ namespace AgentDock_App;
 /// 这两个问题无论怎么打补丁都会反复出现。
 ///
 /// 与系统弹层对齐的四条硬约束（都踩过坑）：
-///   1. 位置用 SetWindowPos 绝对定位：底边 = 任务栏上沿 − 16 DIP，水平居中于光标。
+///   1. 位置用 SetWindowPos 绝对定位：底边 = 任务栏上沿 − 12 DIP，水平居中于光标。
 ///   2. 材质挂系统丙烯酸（DesktopAcrylicBackdrop，跟随系统主题），卡片自身不画底色；
 ///      圆角、投影、描边都交给 DWM 的标准框架（标题栏用 WM_NCCALCSIZE 抹掉）。
 ///      不用 SetWindowRgn（region 会吃掉投影并把圆角裁成锯齿），也不用 SetBorderAndTitleBar(false, false)
@@ -29,8 +29,8 @@ namespace AgentDock_App;
 /// </summary>
 internal sealed class TrayFlyoutWindow
 {
-    /// <summary>卡片底边与任务栏上沿的间距（DIP）。实测 Windows 通知卡片为 16 DIP。</summary>
-    private const int GapDip = 16;
+    /// <summary>卡片底边与任务栏上沿的间距（DIP）。实测系统快速设置面板为 18 物理像素（150% DPI）= 12 DIP。</summary>
+    private const int GapDip = 12;
 
     private const int WidthDip = 360;
     private const int InitialHeightDip = 240;
@@ -70,7 +70,7 @@ internal sealed class TrayFlyoutWindow
     private const int DwmWindowCornerPreference = 33;
     private const int DwmWindowCornerRound = 2;
     private const int DwmBorderColor = 34;
-    private const int DwmBorderColorDark = 0x00464646;
+    private const int DwmBorderColorDark = 0x003B3B3B;
     private const int DwmBorderColorLight = 0x00D2D2D2;
     private const int DwmExtendedFrameBounds = 9;
 
@@ -362,7 +362,7 @@ internal sealed class TrayFlyoutWindow
         return _content.DesiredSize.Height;
     }
 
-    /// <summary>底边 = 任务栏上沿 − 16 DIP，水平居中于光标（托盘图标位置）。</summary>
+    /// <summary>底边 = 任务栏上沿 − 12 DIP，水平居中于光标（托盘图标位置）。</summary>
     private (int X, int Y) ComputeTargetPosition()
     {
         var taskbar = NativeMethods.FindWindow("Shell_TrayWnd", null);

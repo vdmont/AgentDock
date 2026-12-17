@@ -81,11 +81,12 @@ mail_list / mail_ack / mail_wait；长轮询与回放 agentdock_tasks_wait / age
     自带约 31 DIP 的底部投影内边距——"贴死任务栏"和"露出宿主底色黑块"这两个问题怎么打补丁
     都会反复出现；"打开后再枚举顶层窗口挪位置"的补丁会被 XAML 回弹击穿。
   - 定位（`SetWindowPos` 绝对定位 + `HWND_TOPMOST`，系统弹层永远压在别的窗口上面）：底边 =
-    任务栏上沿（`FindWindow("Shell_TrayWnd")`）− 16 DIP（实测系统通知卡片即 16 DIP），
+    任务栏上沿（`FindWindow("Shell_TrayWnd")`）− 12 DIP（实测系统快速设置面板底边→任务栏上沿
+    18 物理像素 @150% DPI），
     水平居中于托盘图标（用光标 X 近似），再按显示器工作区四周留 8 DIP 夹取。
     位置与尺寸都按 **DWM 可见矩形**（`DWMWA_EXTENDED_FRAME_BOUNDS`）算，不是窗口矩形。
   - 外观（对齐系统弹层）：保留窗口的**标准框架**，圆角（`DWMWA_WINDOW_CORNER_PREFERENCE`）、
-    投影、描边（`DWMWA_BORDER_COLOR`，按主题取 #464646 / #D2D2D2）都由 DWM 画；标题栏在
+    投影、描边（`DWMWA_BORDER_COLOR`，按主题取 #3B3B3B / #D2D2D2）都由 DWM 画；标题栏在
     WndProc 里用 `WM_NCCALCSIZE` 返回 0 抹掉，样式再摘掉 `WS_CAPTION|WS_SYSMENU|最小化|最大化框`
     （留着它们 DWM 会在右上角画系统按钮）；`WM_NCHITTEST` 恒返回 `HTCLIENT`、
     `WM_SYSCOMMAND` 挡掉 `SC_SIZE|SC_MOVE|SC_MAXIMIZE`，于是窗口拖不动也拉不动。

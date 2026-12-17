@@ -143,7 +143,7 @@
   `WM_NCCALCSIZE` 返回 0 抹掉，样式摘掉 `WS_CAPTION|WS_SYSMENU|最小化|最大化框`（否则 DWM 会在右上角
   画系统按钮）；`WM_NCHITTEST` 恒 `HTCLIENT`、`WM_SYSCOMMAND` 挡掉 `SC_SIZE|SC_MOVE|SC_MAXIMIZE`。
   位置与尺寸按 `DWMWA_EXTENDED_FRAME_BOUNDS` 可见矩形算，窗口置顶（`HWND_TOPMOST`），
-  描边色按主题取 #464646 / #D2D2D2。
+  描边色按主题取 #3B3B3B / #D2D2D2。
 - 内容控件：`TrayStatusControl` 去掉强制 Dark（跟随系统主题），标题栏按钮右对齐（Grid `*` 撑开）并改
   SubtleButtonStyle，底部按钮铺满宽度；行数变化抛 `ContentChanged`，让宿主窗口重新按期望高度定尺寸。
 - 行为：弹出 170ms 上滑 + 淡入、收起 90ms；关闭改为 40ms 轮询 Esc（读 `GetAsyncKeyState` 低位，
@@ -154,3 +154,8 @@
 - 验证：截图确认圆角/描边/投影到位（投影用"关掉弹窗前后像素差分"确认，卡片外约 38px 内有衰减梯度）、
   内容不再被裁；点窗口外关闭与 Esc 关闭实测生效。托盘图标在未打包的 dev 构建里没注册，
   弹窗路径靠临时 `AGENTDOCK_DEBUG_FLYOUT=1` 钩子验证，验证完已删除。
+- 复核（2026-12-18）：对着系统快速设置面板逐项量了一遍——宽 539px vs 我们 540px、圆角 ≈12px、
+  底色 (42,42,42) vs (42,45,43)、描边 (56–63) vs 我们的 #464646、底边间隙 18px vs 我们的 24px。
+  据此把描边改成 #3B3B3B、间隙改成 12 DIP（18px）。
+- 装好的 MSIX 是 1.0.1.0，跑的还是旧弹窗代码；旧代码弹窗不置顶，点托盘图标后窗口被当前应用盖住，
+  表现为"点了没反应"。新代码用 `HWND_TOPMOST` 修掉，必须重新打包安装才生效。
