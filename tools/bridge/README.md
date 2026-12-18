@@ -12,6 +12,7 @@ tools/bridge/
     minimax-code.json           MiniMax Code（收件箱 + 会话认领）
     deepseek-harness.json       DeepSeek Harness（收件箱 + 会话认领）
     qoder.json                  Qoder（收件箱 + 会话认领）
+    zcode.json                  ZCode（收件箱 + 会话认领）
   launch-codex.cmd              Codex config.toml 的兼容入口
   README.md
 ```
@@ -40,6 +41,15 @@ stdio MCP 指向 `server.mjs`，用 `AGENTDOCK_AGENTS` 过滤本会话关心的 
 - Codex：`launch-codex.cmd`（内部已设 `AGENTDOCK_AGENTS=codex`），config.toml 指向它。
 - MiniMax Code：同样方式，`AGENTDOCK_AGENTS=mcode-agentdock`。
 - Qoder：MCP 连接器指向 `server.mjs`，`cwd=tools/bridge`、`AGENTDOCK_AGENTS=qoder-agentdock`（本机用户级配置，不进仓库）。
+- ZCode：工作区级 MCP 配置 `<仓库>/.zcode/config.json` → `mcp.servers.agentdock`，指向 `server.mjs`，
+  `cwd=tools/bridge`、`AGENTDOCK_AGENTS=zcode-agentdock`（ZCode 配置不展开模板变量，只能写本机绝对路径，
+  该文件已加进 `.gitignore`）。
+
+没设 `AGENTDOCK_AGENTS` 时，桥会把 `agents/` 下的**全部** Agent 都注册上去——塔台里它们都会显示在线，
+但只有宿主真正会话的那个在听。请每个宿主都设过滤。
+
+接好以后可以跑一次收件箱回路自检（建任务 → 认领 → 进展 → 完成 → 邮件收发，用临时仓库）：
+`node tests/e2e/inbox-roundtrip.mjs`（默认 `zcode-agentdock`，可用 `AGENTDOCK_AGENT` 换）。
 
 工具面：`agentdock_*` 原样转发自 AgentDock 服务；`bridge_status` / `bridge_pending_tasks` / `bridge_claim_task` / `bridge_progress` / `bridge_complete` / `bridge_fail` 用于认领塔台派发的任务并回报（认领过的任务回报时自动路由，不必重复传 agentId）。
 

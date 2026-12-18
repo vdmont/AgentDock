@@ -59,3 +59,6 @@ rel-check.json
 # Test/e2e scratch output
 /tests/e2e/out/
 __pycache__/
+
+# ZCode 宿主侧的 MCP 配置：写的是本机绝对路径（ZCode 配置不展开模板变量），不进仓库
+/.zcode/config.json

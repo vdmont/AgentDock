@@ -228,3 +228,20 @@
   有桥在心跳，不代表那个 Agent 有会话在听。实测时 DSH 与 Qoder CN 各挂着一个桥（均为修复前的旧代码）。
 - 未测（下一步）：需要客户端提供文件 / 终端能力时，Agent 怎么发请求（`fs/*`、`terminal/*`）
   与权限请求（`session/request_permission`）——这是审批卡片与调用链记录的接入点。
+
+## 2026-12-19 · ZCode 会话接入塔台 + 收件箱回路自检
+
+- 按铁律 2 只加配置：`tools/bridge/agents/zcode.json`（inbox 型，`id=zcode-agentdock`，
+  `iconKeywords=["ZCode"]`）。桥启动时自动提取到真实图标（`icons/zcode-agentdock.png`），未手绘。
+- 宿主侧：ZCode 的工作区级 MCP 配置 `<仓库>/.zcode/config.json`（`mcp.servers.agentdock` → `server.mjs` +
+  `AGENTDOCK_AGENTS=zcode-agentdock`）。ZCode 配置不展开模板变量，只能写本机绝对路径，所以该文件已加进
+  `.gitignore`。**下次 ZCode 会话启动时才会自动连接**，之后 ZCode 会话原生带 `agentdock_*` / `bridge_*` 工具。
+- ZCode 桌面版没有命令行 / ACP 入口（安装目录里只有 Electron 应用），所以和 Qoder、DSH 一样是
+  「收件箱 + 会话认领」，唤醒同样是有条件的：有会话来查收件箱才会领到活。
+- 新增 `tests/e2e/inbox-roundtrip.mjs`（收件箱型 Agent 的端到端回路，用临时仓库），对 ZCode 实测 ALL PASS：
+  建任务（Queued）→ 落收件箱 → `bridge_claim_task`（认领标记写回磁盘）→ `bridge_progress` →
+  `bridge_complete` → 状态 Completed；`bridge_mail_send` → `bridge_mail_list`（未读 1）→
+  `bridge_mail_ack`（未读 0）。这是修复后 `bridge_*` 写路径第一次在真实链路上跑通。
+- 本次在线靠后台桥守护（`--daemon`，设了 4 小时上限）；常驻应以宿主会话自己挂的桥为准。
+- 发现：DSH / Qoder CN 挂着的两个旧桥里有一个没设 `AGENTDOCK_AGENTS` 过滤，把 4 份配置全注册了
+  （所以 codex、mcode 也显示在线）。已在 `tools/bridge/README.md` 写明每个宿主都要设过滤。

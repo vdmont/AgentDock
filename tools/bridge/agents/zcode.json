@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "agent": {
+    "id": "zcode-agentdock",
+    "displayName": "ZCode",
+    "kind": "desktop",
+    "version": "1.0.0",
+    "description": "ZCode 会话接入 AgentDock 塔台：注册、心跳，任务落收件箱由会话认领并回报。"
+  },
+  "capabilities": {
+    "canLead": true,
+    "canCode": true,
+    "canReview": true,
+    "canUseTools": true,
+    "supportsStreaming": true,
+    "supportsApproval": true
+  },
+  "callback": {
+    "url": "http://127.0.0.1:0/agentdock/tasks",
+    "heartbeatSeconds": 15,
+    "executionTimeoutSeconds": 1800
+  },
+  "connection": {
+    "type": "inbox"
+  },
+  "metadata": {
+    "avatarGlyph": "ZC",
+    "accentHex": "#F59E0B",
+    "iconKeywords": ["ZCode"],
+    "callbackPort": "ephemeral",
+    "notes": "图标自动提取：本机安装的 ZCode（AppData\\Local\\Programs\\ZCode）；提取失败回退字母头像，不手绘。"
+  }
+}
