@@ -1,0 +1,25 @@
+schema_version: 1
+module_path: service_layer
+title: AgentDock Service（进程内编排与 HTTP/MCP 网关）
+scope:
+    - src/AgentDock.Service/
+source_files: []
+depends_on: []
+related_to:
+    - path: connector/adapter_runtime
+      reason: Connector 通过 HTTP 向 AgentDock Service 发起 /mcp MCP 接口、任务派发与心跳注册，构成 Node 侧客户端→服务端的跨进程 API 调用。
+kk_module_id: 7fd78888-3756-4c1c-9e15-f070d8efc566
+kk_ordinal: 1
+kk_cards:
+    architecture_design:
+        id: 2eace448-a27e-46d1-8dec-4e934035cdbf
+        title: AgentDock Service（进程内编排与 HTTP/MCP 网关）
+    coding_conventions:
+        id: f59c8200-4ebf-4764-ad04-e2b16ff5e913
+        title: AgentDock Service（进程内编排与 HTTP/MCP 网关）
+    overview:
+        id: 215e7aa9-5310-47e0-a5db-d022f21963c6
+        title: AgentDock Service（进程内编排与 HTTP/MCP 网关）
+    tech_stack:
+        id: bbebc126-470a-46fd-92e4-ee7ff6c6c385
+        title: AgentDock Service（进程内编排与 HTTP/MCP 网关）

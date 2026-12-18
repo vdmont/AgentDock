@@ -1,0 +1,28 @@
+schema_version: 1
+module_path: windows_app/tray_status
+title: 托盘状态面板与开机自启动/桌面快捷方式
+scope:
+    - src/AgentDock.App/TrayStatusControl.xaml.cs
+    - src/AgentDock.App/ShortcutManager.cs
+    - src/AgentDock.App/AutostartManager.cs
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: e8e8fa8c-42ae-406f-b98c-ae1dc5fde25a
+kk_ordinal: 1
+kk_cards:
+    architecture_design:
+        id: 35915b2e-8c49-407b-afd1-cf3a0e3f6ba2
+        title: 托盘状态面板与开机自启动/桌面快捷方式
+    coding_conventions:
+        id: 2f07d1bf-6bf0-4905-a05f-687cd72f3154
+        title: 托盘状态面板与开机自启动/桌面快捷方式
+    overview:
+        id: b9d1db36-4745-419c-be9b-8e97f21952ff
+        title: 托盘状态面板与开机自启动/桌面快捷方式
+    tech_stack:
+        id: 1fc8eb62-8c43-41a4-82da-af5314f34bc5
+        title: 托盘状态面板与开机自启动/桌面快捷方式
+    unique_setup_and_commands:
+        id: 7399c69b-258f-412b-ba2f-5d8f2431e835
+        title: 托盘状态面板与开机自启动/桌面快捷方式

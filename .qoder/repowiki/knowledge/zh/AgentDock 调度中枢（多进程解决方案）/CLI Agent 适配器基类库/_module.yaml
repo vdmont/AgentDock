@@ -1,0 +1,28 @@
+schema_version: 1
+module_path: adapters_library
+title: CLI Agent 适配器基类库
+scope:
+    - src/AgentDock.Adapters/
+source_files: []
+depends_on: []
+related_to:
+    - path: connector/adapter_runtime
+      reason: 两者分别以 .NET 基类与 Node ESM 形式提供可复用进程执行适配器（CLI runner vs runner.mjs），结构相似但面向不同语言生态。
+kk_module_id: bf4cb9fc-a009-4f2f-bfba-1e18894feb54
+kk_ordinal: 3
+kk_cards:
+    architecture_design:
+        id: 9e981f9d-8d2a-48a5-aca7-69a4b3ad0520
+        title: CLI Agent 适配器基类库
+    coding_conventions:
+        id: 42750bf7-fe67-4db1-8af2-72f248858cea
+        title: CLI Agent 适配器基类库
+    overview:
+        id: 036c61c1-0024-4e53-9993-4378f23146af
+        title: CLI Agent 适配器基类库
+    tech_stack:
+        id: 4120c2ca-d5c8-401f-b4fb-a331892cd58b
+        title: CLI Agent 适配器基类库
+    unique_setup_and_commands:
+        id: 4eb6f180-258a-4c78-9262-ed1459780643
+        title: CLI Agent 适配器基类库

@@ -1,0 +1,27 @@
+schema_version: 1
+module_path: connector/adapter_runtime
+title: Node ESM 连接器与适配器运行时
+scope:
+    - connector/index.mjs
+    - connector/selftest.mjs
+    - connector/adapters/runner.mjs
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: eda3661e-4a3e-4959-94d7-fdc434d4beb8
+kk_cards:
+    architecture_design:
+        id: 007b36a3-b90b-4854-9d38-918a9eba38cc
+        title: Node ESM 连接器与适配器运行时
+    coding_conventions:
+        id: 742ff539-2f16-416a-ba77-a6f4a2e6b761
+        title: Node ESM 连接器与适配器运行时
+    overview:
+        id: 3d02c63f-4548-410f-a497-68db5af01345
+        title: Node ESM 连接器与适配器运行时
+    tech_stack:
+        id: 43ce7b16-1762-4b4e-8717-7542f1025cb7
+        title: Node ESM 连接器与适配器运行时
+    unique_setup_and_commands:
+        id: 8a5acc56-1a87-47c5-9f45-1d317b3f6ec4
+        title: Node ESM 连接器与适配器运行时

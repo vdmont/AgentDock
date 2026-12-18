@@ -1,0 +1,247 @@
+# 知识卡导出索引文件
+schema_version: 1
+locale: zh-CN
+commit: b1785d8cea59e98e2f61bd4c8cca76f505e72c07
+branch: master
+exported_at: "2026-12-18T14:44:59Z"
+modules:
+    adapters_library:
+        dir_name: CLI Agent 适配器基类库
+        title: CLI Agent 适配器基类库
+        scope:
+            - src/AgentDock.Adapters/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: connector/adapter_runtime
+              reason: 两者分别以 .NET 基类与 Node ESM 形式提供可复用进程执行适配器（CLI runner vs runner.mjs），结构相似但面向不同语言生态。
+    connector:
+        dir_name: AgentDock Node ESM 连接器与适配器运行时
+        title: AgentDock Node ESM 连接器与适配器运行时
+        scope:
+            - connector/
+        source_files: []
+        children:
+            - connector/adapter_runtime
+        depends_on: []
+        related_to: []
+    connector/adapter_runtime:
+        dir_name: Node ESM 连接器与适配器运行时
+        title: Node ESM 连接器与适配器运行时
+        scope:
+            - connector/index.mjs
+            - connector/selftest.mjs
+            - connector/adapters/runner.mjs
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    core_engine:
+        dir_name: AgentDock.Core — Agent 编排与适配器核心层
+        title: AgentDock.Core — Agent 编排与适配器核心层
+        scope:
+            - src/AgentDock.Core/
+        source_files: []
+        children:
+            - core_engine/adapter_abstraction
+            - core_engine/agent_launcher
+            - core_engine/orchestration_hub
+        depends_on: []
+        related_to: []
+    core_engine/adapter_abstraction:
+        dir_name: Agent 适配器与完成判定抽象
+        title: Agent 适配器与完成判定抽象
+        scope:
+            - src/AgentDock.Core/IAgentAdapter.cs
+            - src/AgentDock.Core/RemoteAgentAdapter.cs
+            - src/AgentDock.Core/CompletionPolicy.cs
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: adapters_library
+              reason: Adapters 库为 CLI Agent 实现 IAgentAdapter 抽象，复用适配器契约与完成判定逻辑对接 Vendor Agent。
+            - path: core_engine/orchestration_hub
+              reason: Orchestrator 依赖 IAgentAdapter、CompletionPolicy 契约完成远程回调执行与完成判定策略分发。
+            - path: connector/adapter_runtime
+              reason: Node ESM 连接器 adapter_runtime 提供进程执行适配器以对接 IAgentAdapter 契约，承担 RemoteAgentAdapter 的运行时角色。
+    core_engine/agent_launcher:
+        dir_name: Agent 启动、注册与工作区隔离
+        title: Agent 启动、注册与工作区隔离
+        scope:
+            - src/AgentDock.Core/AgentLaunchRunner.cs
+            - src/AgentDock.Core/AgentRegistration.cs
+            - src/AgentDock.Core/WorkspaceManager.cs
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    core_engine/orchestration_hub:
+        dir_name: Agent 任务编排与事件总线
+        title: Agent 任务编排与事件总线
+        scope:
+            - src/AgentDock.Core/AgentOrchestrator.cs
+            - src/AgentDock.Core/AgentHub.cs
+            - src/AgentDock.Core/DockTask.cs
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    docs:
+        dir_name: AgentDock 文档与示例集（docs）
+        title: AgentDock 文档与示例集（docs）
+        scope:
+            - docs/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: connector/adapter_runtime
+              reason: 文档维护 connector manifest JSON Schema 及示例配置，直接规范 connector 的适配器元数据格式。
+    dsh_bundle:
+        dir_name: DSH MCP 桥打包配置（AgentDock 通用桥接入示例）
+        title: DSH MCP 桥打包配置（AgentDock 通用桥接入示例）
+        scope:
+            - dsh/agentdock-mcp-bundle/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    root:
+        dir_name: AgentDock 调度中枢（多进程解决方案）
+        title: AgentDock 调度中枢（多进程解决方案）
+        scope:
+            - .gitignore
+            - AgentDock.cmd
+            - Install-Startup.cmd
+            - Uninstall-Startup.cmd
+            - AgentDock.slnx
+            - AGENTS.md
+        source_files: []
+        children:
+            - adapters_library
+            - connector
+            - core_engine
+            - docs
+            - dsh_bundle
+            - scripts
+            - service_layer
+            - tests
+            - tools_bridge
+            - windows_app
+        depends_on: []
+        related_to: []
+    scripts:
+        dir_name: Windows 启动与 MSIX 发布脚本
+        title: Windows 启动与 MSIX 发布脚本
+        scope:
+            - scripts/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: windows_app
+              reason: MSIX 发布流水线通过 winapp CLI 打包并安装 AgentDock.exe（WinUI 宿主），同时管理开机启动项与桌面快捷方式（由 tray_status 模块负责）。
+    service_layer:
+        dir_name: AgentDock Service（进程内编排与 HTTP_MCP 网关）
+        title: AgentDock Service（进程内编排与 HTTP/MCP 网关）
+        scope:
+            - src/AgentDock.Service/
+        source_files: []
+        children:
+            - service_layer/agent_registry_discovery
+            - service_layer/infrastructure_utils
+        depends_on: []
+        related_to:
+            - path: connector/adapter_runtime
+              reason: Connector 通过 HTTP 向 AgentDock Service 发起 /mcp MCP 接口、任务派发与心跳注册，构成 Node 侧客户端→服务端的跨进程 API 调用。
+    service_layer/agent_registry_discovery:
+        dir_name: Agent 注册与心跳发现
+        title: Agent 注册与心跳发现
+        scope:
+            - src/AgentDock.Service/AgentRegistry.cs
+            - src/AgentDock.Service/AgentRegistryMonitor.cs
+            - src/AgentDock.Service/Program.cs
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: core_engine/orchestration_hub
+              reason: AgentRegistryMonitor 基于长轮询与 Heartbeat 感知 Agent 上线，触发编排中心的任务委派与事件广播，构成同一用户流程的两端。
+    service_layer/infrastructure_utils:
+        dir_name: 服务层 MCP 工具桥（AgentDockTools）
+        title: 服务层 MCP 工具桥（AgentDockTools）
+        scope:
+            - src/AgentDock.Service/AgentDockTools.cs
+            - src/AgentDock.Service/appsettings.json
+            - src/AgentDock.Service/appsettings.Development.json
+            - src/AgentDock.Service/Properties/launchSettings.json
+            - src/AgentDock.Service/AgentDock.Service.csproj
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: service_layer/agent_registry_discovery
+              reason: 服务层 AgentRegistry 与 AgentDockTools 同驻 Service 进程，前者维护在线状态后者对外暴露注册/任务等 MCP 工具方法供外部消费。
+    tests:
+        dir_name: AgentDock 测试与端到端验证套件
+        title: AgentDock 测试与端到端验证套件
+        scope:
+            - tests/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: connector/adapter_runtime
+              reason: E2E 套件含 long-poll/MCP/托盘验证脚本与 selftest.mjs 同属连接器验收路径，覆盖心跳注册与 MCP 工具的端到端行为。
+    tools_bridge:
+        dir_name: AgentDock 通用桥（magpie式 Agent 接入层）
+        title: AgentDock 通用桥（magpie式 Agent 接入层）
+        scope:
+            - tools/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: dsh_bundle
+              reason: DSH MCP bundle 作为 @deepseek-ai/dsh-mcp-client 的 stdio 入口把 AgentDock 桥挂进 DeepSeek Harness 会话，是 tools_bridge 的具体打包示例。
+            - path: service_layer
+              reason: Magpie 式 tools_bridge 通过 HTTP 对接 AgentDock Service（注册、收件箱派发、任务认领与邮件投递），是另一条接入通道。
+    windows_app:
+        dir_name: AgentDock App：WinUI 3 前端宿主（主窗口、托盘与 UI）
+        title: AgentDock App：WinUI 3 前端宿主（主窗口、托盘与 UI）
+        scope:
+            - src/AgentDock.App/
+        source_files: []
+        children:
+            - windows_app/main_window
+            - windows_app/tray_status
+        depends_on: []
+        related_to:
+            - path: service_layer
+              reason: WinUI 3 宿主通过 HTTP 客户端连接本地自托管的 AgentDock Service（长轮询/心跳/MCP API），构成前端↔网关跨进程调用。
+    windows_app/main_window:
+        dir_name: Windows 应用主窗口与塔台 UI
+        title: Windows 应用主窗口与塔台 UI
+        scope:
+            - src/AgentDock.App/App.xaml.cs
+            - src/AgentDock.App/MainWindow.xaml.cs
+            - src/AgentDock.App/MainPage.xaml.cs
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: windows_app/tray_status
+              reason: 主窗口与托盘状态控件同属 App 外壳，共享托盘图标与 Agent 连接状态可视化装配。
+    windows_app/tray_status:
+        dir_name: 托盘状态面板与开机自启动_桌面快捷方式
+        title: 托盘状态面板与开机自启动/桌面快捷方式
+        scope:
+            - src/AgentDock.App/TrayStatusControl.xaml.cs
+            - src/AgentDock.App/ShortcutManager.cs
+            - src/AgentDock.App/AutostartManager.cs
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []

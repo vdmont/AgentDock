@@ -1,0 +1,24 @@
+schema_version: 1
+module_path: core_engine/orchestration_hub
+title: Agent 任务编排与事件总线
+scope:
+    - src/AgentDock.Core/AgentOrchestrator.cs
+    - src/AgentDock.Core/AgentHub.cs
+    - src/AgentDock.Core/DockTask.cs
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: c0fc221e-81aa-4a3e-a624-c644a1de5f93
+kk_cards:
+    architecture_design:
+        id: 524f0dba-d30b-4d7d-b28c-901216d02fff
+        title: Agent 任务编排与事件总线
+    coding_conventions:
+        id: 05c77472-bbe2-4ad9-8a4e-f9973f1785ea
+        title: Agent 任务编排与事件总线
+    overview:
+        id: f37a4d7c-f281-4745-b856-d14bedd4ef01
+        title: Agent 任务编排与事件总线
+    tech_stack:
+        id: 026af765-8179-49ec-ad9f-e22ca3fb4145
+        title: Agent 任务编排与事件总线

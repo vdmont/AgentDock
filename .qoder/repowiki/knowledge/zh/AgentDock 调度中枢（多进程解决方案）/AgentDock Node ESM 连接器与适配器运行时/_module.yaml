@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: connector
+title: AgentDock Node ESM 连接器与适配器运行时
+scope:
+    - connector/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 68748803-ebd9-4c4c-a04c-0abb2adf190f
+kk_ordinal: 4
+kk_cards:
+    architecture_design:
+        id: 7d821826-c867-4b46-83d2-9efdd179bd54
+        title: AgentDock Node ESM 连接器与适配器运行时
+    coding_conventions:
+        id: 6777de64-a9c6-4385-9db6-bb6a68722360
+        title: AgentDock Node ESM 连接器与适配器运行时
+    overview:
+        id: 52814de8-04e1-4d95-b101-fbb878e62650
+        title: AgentDock Node ESM 连接器与适配器运行时
+    tech_stack:
+        id: 587c3e0f-c3ce-4bc0-ade9-baf780f28e9a
+        title: AgentDock Node ESM 连接器与适配器运行时
+    unique_setup_and_commands:
+        id: 1599d149-4374-4e85-be32-b51451bdeed2
+        title: AgentDock Node ESM 连接器与适配器运行时

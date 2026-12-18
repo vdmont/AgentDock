@@ -1,0 +1,29 @@
+schema_version: 1
+module_path: windows_app/main_window
+title: Windows 应用主窗口与塔台 UI
+scope:
+    - src/AgentDock.App/App.xaml.cs
+    - src/AgentDock.App/MainWindow.xaml.cs
+    - src/AgentDock.App/MainPage.xaml.cs
+source_files: []
+depends_on: []
+related_to:
+    - path: windows_app/tray_status
+      reason: 主窗口与托盘状态控件同属 App 外壳，共享托盘图标与 Agent 连接状态可视化装配。
+kk_module_id: 101263eb-9323-49ea-8bf9-0381239d9d97
+kk_cards:
+    architecture_design:
+        id: 1085fd80-334e-4d7c-9b50-752655521606
+        title: Windows 应用主窗口与塔台 UI
+    coding_conventions:
+        id: 425e61d3-ca54-4404-a1bd-e48f1d61a6aa
+        title: Windows 应用主窗口与塔台 UI
+    overview:
+        id: 1ec93b6b-179a-4c9a-90c7-697812a141bc
+        title: Windows 应用主窗口与塔台 UI
+    tech_stack:
+        id: 4c6238cf-6108-4671-be9e-edab9740be2e
+        title: Windows 应用主窗口与塔台 UI
+    unique_setup_and_commands:
+        id: f18fe10d-48d8-461a-8acf-5359c6d83ef2
+        title: Windows 应用主窗口与塔台 UI

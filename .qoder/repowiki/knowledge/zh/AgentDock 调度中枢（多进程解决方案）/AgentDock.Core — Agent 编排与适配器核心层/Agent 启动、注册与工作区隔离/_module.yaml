@@ -1,0 +1,28 @@
+schema_version: 1
+module_path: core_engine/agent_launcher
+title: Agent 启动、注册与工作区隔离
+scope:
+    - src/AgentDock.Core/AgentLaunchRunner.cs
+    - src/AgentDock.Core/AgentRegistration.cs
+    - src/AgentDock.Core/WorkspaceManager.cs
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: cd0834e7-7ffe-4cd7-9b22-1345e8324ab5
+kk_ordinal: 2
+kk_cards:
+    architecture_design:
+        id: e9290a0e-ab44-4e73-8c51-00d1d03fac72
+        title: Agent 启动、注册与工作区隔离
+    coding_conventions:
+        id: 390dc90a-a4ac-4bdf-b7c7-45547fbbbd53
+        title: Agent 启动、注册与工作区隔离
+    overview:
+        id: 3c148bab-551d-4e1b-979e-adb8c7fe467f
+        title: Agent 启动、注册与工作区隔离
+    tech_stack:
+        id: 0a9b72ef-137a-4fe8-a4c8-cbfd54715903
+        title: Agent 启动、注册与工作区隔离
+    unique_setup_and_commands:
+        id: 5b799785-7fd2-41c0-b484-58104167cff4
+        title: Agent 启动、注册与工作区隔离

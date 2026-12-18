@@ -1,0 +1,32 @@
+schema_version: 1
+module_path: service_layer/infrastructure_utils
+title: 服务层 MCP 工具桥（AgentDockTools）
+scope:
+    - src/AgentDock.Service/AgentDockTools.cs
+    - src/AgentDock.Service/appsettings.json
+    - src/AgentDock.Service/appsettings.Development.json
+    - src/AgentDock.Service/Properties/launchSettings.json
+    - src/AgentDock.Service/AgentDock.Service.csproj
+source_files: []
+depends_on: []
+related_to:
+    - path: service_layer/agent_registry_discovery
+      reason: 服务层 AgentRegistry 与 AgentDockTools 同驻 Service 进程，前者维护在线状态后者对外暴露注册/任务等 MCP 工具方法供外部消费。
+kk_module_id: 80b4af5e-8c32-4b3f-852f-bba05bcc5208
+kk_ordinal: 1
+kk_cards:
+    architecture_design:
+        id: 33defbb4-c5bd-4112-b4d9-11710f4362d3
+        title: 服务层 MCP 工具桥（AgentDockTools）
+    coding_conventions:
+        id: 8ba946b6-0209-483b-996b-82d4b606d572
+        title: 服务层 MCP 工具桥（AgentDockTools）
+    overview:
+        id: 4b27d1c9-e032-4b81-8008-748a925bc622
+        title: 服务层 MCP 工具桥（AgentDockTools）
+    tech_stack:
+        id: ac2ccca7-d888-48d0-a48b-5f974d12e5b6
+        title: 服务层 MCP 工具桥（AgentDockTools）
+    unique_setup_and_commands:
+        id: 35816770-e6ba-49a7-abb4-cdc449d10d57
+        title: 服务层 MCP 工具桥（AgentDockTools）

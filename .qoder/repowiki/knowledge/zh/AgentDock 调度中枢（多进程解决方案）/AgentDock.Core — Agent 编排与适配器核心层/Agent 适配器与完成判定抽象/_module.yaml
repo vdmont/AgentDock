@@ -1,0 +1,31 @@
+schema_version: 1
+module_path: core_engine/adapter_abstraction
+title: Agent 适配器与完成判定抽象
+scope:
+    - src/AgentDock.Core/IAgentAdapter.cs
+    - src/AgentDock.Core/RemoteAgentAdapter.cs
+    - src/AgentDock.Core/CompletionPolicy.cs
+source_files: []
+depends_on: []
+related_to:
+    - path: adapters_library
+      reason: Adapters 库为 CLI Agent 实现 IAgentAdapter 抽象，复用适配器契约与完成判定逻辑对接 Vendor Agent。
+    - path: core_engine/orchestration_hub
+      reason: Orchestrator 依赖 IAgentAdapter、CompletionPolicy 契约完成远程回调执行与完成判定策略分发。
+    - path: connector/adapter_runtime
+      reason: Node ESM 连接器 adapter_runtime 提供进程执行适配器以对接 IAgentAdapter 契约，承担 RemoteAgentAdapter 的运行时角色。
+kk_module_id: 8c16b7ea-5892-4f01-a546-10a321f95bec
+kk_ordinal: 1
+kk_cards:
+    architecture_design:
+        id: 060297d0-1cfe-414b-a1cd-376b497424e2
+        title: Agent 适配器与完成判定抽象
+    coding_conventions:
+        id: f3b01fe1-5700-41be-8f58-e9bf38af6915
+        title: Agent 适配器与完成判定抽象
+    overview:
+        id: 402d1f2e-ea32-4224-abab-9ff9971362e4
+        title: Agent 适配器与完成判定抽象
+    tech_stack:
+        id: 114a43b9-9908-43a9-95a3-7067f938c528
+        title: Agent 适配器与完成判定抽象

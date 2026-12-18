@@ -1,0 +1,55 @@
+schema_version: 1
+module_path: root
+title: AgentDock 调度中枢（多进程解决方案）
+scope:
+    - .gitignore
+    - AgentDock.cmd
+    - Install-Startup.cmd
+    - Uninstall-Startup.cmd
+    - AgentDock.slnx
+    - AGENTS.md
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 1e81a89d-0549-4789-8433-cbb4bcd10159
+kk_cards:
+    architecture_design:
+        id: a579ed6f-3c24-4d02-9727-0382ea47fb85
+        title: AgentDock 调度中枢（多进程解决方案）
+    coding_conventions:
+        id: 77b70ffe-ab16-4aa7-a403-f7e3cbb91a11
+        title: AgentDock 调度中枢（多进程解决方案）
+    overview:
+        id: 86b611f2-ca35-4a5e-9ad2-2c622f7d530c
+        title: AgentDock 调度中枢（多进程解决方案）
+    tech_stack:
+        id: 2ee6d4f1-990a-4253-9e4b-055c6d898ffa
+        title: AgentDock 调度中枢（多进程解决方案）
+    unique_setup_and_commands:
+        id: 3fdc7b2d-18d1-43db-ae89-c71a02de7393
+        title: AgentDock 调度中枢（多进程解决方案）
+    build_system:
+        id: 5872512a-0be6-4524-b03f-70297f9a7fb0
+        title: AgentDock 构建系统：dotnet MSBuild + WinAppSDK + scripts/msix 发布流水线
+    configuration_system:
+        id: 466dca81-27d4-4f40-9d1f-320766a955b2
+        title: AgentDock 配置系统（多进程、双运行时）
+    dependency_management:
+        id: 331b6f0d-32d1-4d81-b7c2-c6c9beff30de
+        title: 多语言包依赖管理（NuGet + npm + dsh 打包）
+    error_handling:
+        id: 0637cdc8-f652-4a26-9697-60b42d0e4a0b
+        title: AgentDock 错误处理：标准异常 + ILogger + 局部 try/catch 与 HTTP 包装
+    frontend_style:
+        id: 1d2edf75-3975-4f55-9fbb-4642508f7c49
+        title: WinUI 3 应用前端样式体系（无独立 CSS，基于 XAML + WinApp SDK 原生主题）
+    logging_system:
+        id: e285b3f1-28c7-4880-8b26-c6cdfd6133f3
+        title: AgentDock 日志系统（ASP.NET Core ILogger + UI 文件追加）
+kk_repo_cards:
+    - build_system
+    - configuration_system
+    - dependency_management
+    - error_handling
+    - frontend_style
+    - logging_system

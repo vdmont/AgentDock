@@ -1,0 +1,30 @@
+schema_version: 1
+module_path: tools_bridge
+title: AgentDock 通用桥（magpie式 Agent 接入层）
+scope:
+    - tools/
+source_files: []
+depends_on: []
+related_to:
+    - path: dsh_bundle
+      reason: DSH MCP bundle 作为 @deepseek-ai/dsh-mcp-client 的 stdio 入口把 AgentDock 桥挂进 DeepSeek Harness 会话，是 tools_bridge 的具体打包示例。
+    - path: service_layer
+      reason: Magpie 式 tools_bridge 通过 HTTP 对接 AgentDock Service（注册、收件箱派发、任务认领与邮件投递），是另一条接入通道。
+kk_module_id: 0ee34e84-232c-449f-9b58-8e9ff96cd8a7
+kk_ordinal: 5
+kk_cards:
+    architecture_design:
+        id: 2c144795-2341-4042-a26c-e6a56e3aa206
+        title: AgentDock 通用桥（magpie式 Agent 接入层）
+    coding_conventions:
+        id: 29bc60df-f3dd-4cf5-ae33-373955f0ea92
+        title: AgentDock 通用桥（magpie式 Agent 接入层）
+    overview:
+        id: 77d67b96-ef1d-4e66-9ad2-c9866103a0bf
+        title: AgentDock 通用桥（magpie式 Agent 接入层）
+    tech_stack:
+        id: 1b828bd9-b632-4f8d-9458-07990cdebf4d
+        title: AgentDock 通用桥（magpie式 Agent 接入层）
+    unique_setup_and_commands:
+        id: a9f9f197-18ac-441f-aa9a-032618dac114
+        title: AgentDock 通用桥（magpie式 Agent 接入层）

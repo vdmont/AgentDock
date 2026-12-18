@@ -1,0 +1,29 @@
+schema_version: 1
+module_path: service_layer/agent_registry_discovery
+title: Agent 注册与心跳发现
+scope:
+    - src/AgentDock.Service/AgentRegistry.cs
+    - src/AgentDock.Service/AgentRegistryMonitor.cs
+    - src/AgentDock.Service/Program.cs
+source_files: []
+depends_on: []
+related_to:
+    - path: core_engine/orchestration_hub
+      reason: AgentRegistryMonitor 基于长轮询与 Heartbeat 感知 Agent 上线，触发编排中心的任务委派与事件广播，构成同一用户流程的两端。
+kk_module_id: 9f0e91f2-9ece-45bc-86e4-8a0d7e39c524
+kk_cards:
+    architecture_design:
+        id: cbead4f9-a890-4a3d-b81b-652da1c64a07
+        title: Agent 注册与心跳发现
+    coding_conventions:
+        id: 0c8f9bea-58d7-43ec-999e-08a3577f89c9
+        title: Agent 注册与心跳发现
+    overview:
+        id: c81e0fa3-7d21-47fc-9f6d-50038f03034b
+        title: Agent 注册与心跳发现
+    tech_stack:
+        id: 77297f22-5643-4658-b28e-24d05680340f
+        title: Agent 注册与心跳发现
+    unique_setup_and_commands:
+        id: 8565ef7c-f327-4eb1-ba03-1fa701f07133
+        title: Agent 注册与心跳发现

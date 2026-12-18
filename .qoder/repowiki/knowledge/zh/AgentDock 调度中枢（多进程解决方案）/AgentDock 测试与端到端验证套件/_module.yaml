@@ -1,0 +1,28 @@
+schema_version: 1
+module_path: tests
+title: AgentDock 测试与端到端验证套件
+scope:
+    - tests/
+source_files: []
+depends_on: []
+related_to:
+    - path: connector/adapter_runtime
+      reason: E2E 套件含 long-poll/MCP/托盘验证脚本与 selftest.mjs 同属连接器验收路径，覆盖心跳注册与 MCP 工具的端到端行为。
+kk_module_id: 59f752ce-15ed-4d25-b440-c8dcb0a2a310
+kk_ordinal: 7
+kk_cards:
+    architecture_design:
+        id: 5c7d9789-0f4e-4233-8c6e-323bd02faea9
+        title: AgentDock 测试与端到端验证套件
+    coding_conventions:
+        id: 9828b8cb-b71f-41f2-942c-4d117686217d
+        title: AgentDock 测试与端到端验证套件
+    overview:
+        id: 2377ab42-bf20-4a96-a1b8-6b1f14fbff22
+        title: AgentDock 测试与端到端验证套件
+    tech_stack:
+        id: 9d0b71f9-453d-4827-a091-df9d21fc046b
+        title: AgentDock 测试与端到端验证套件
+    unique_setup_and_commands:
+        id: 3ae73aa6-9d8f-4fcd-b84f-84eca2ea3052
+        title: AgentDock 测试与端到端验证套件

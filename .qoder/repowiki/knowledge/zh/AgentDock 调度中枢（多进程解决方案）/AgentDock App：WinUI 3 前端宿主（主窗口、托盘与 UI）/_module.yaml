@@ -1,0 +1,27 @@
+schema_version: 1
+module_path: windows_app
+title: AgentDock App：WinUI 3 前端宿主（主窗口、托盘与 UI）
+scope:
+    - src/AgentDock.App/
+source_files: []
+depends_on: []
+related_to:
+    - path: service_layer
+      reason: WinUI 3 宿主通过 HTTP 客户端连接本地自托管的 AgentDock Service（长轮询/心跳/MCP API），构成前端↔网关跨进程调用。
+kk_module_id: 7e508b40-5a4b-4c56-8dc1-fab71c487be8
+kk_cards:
+    architecture_design:
+        id: 2c2bcf7a-cc5a-4079-bac9-588faf0ca4cf
+        title: AgentDock App：WinUI 3 前端宿主（主窗口、托盘与 UI）
+    coding_conventions:
+        id: 3da39982-9aaa-48d0-a83c-87d1c3e535a0
+        title: AgentDock App：WinUI 3 前端宿主（主窗口、托盘与 UI）
+    overview:
+        id: 620bb8f9-56db-4d49-8ac3-f9533097154e
+        title: AgentDock App：WinUI 3 前端宿主（主窗口、托盘与 UI）
+    tech_stack:
+        id: 3ff487ee-0e18-4291-a053-fcda1e6ee081
+        title: AgentDock App：WinUI 3 前端宿主（主窗口、托盘与 UI）
+    unique_setup_and_commands:
+        id: 40a53b3c-ccfe-4972-8b7d-d8a52941f7e4
+        title: AgentDock App：WinUI 3 前端宿主（主窗口、托盘与 UI）

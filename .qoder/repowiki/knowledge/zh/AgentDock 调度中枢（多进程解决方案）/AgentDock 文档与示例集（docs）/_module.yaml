@@ -1,0 +1,28 @@
+schema_version: 1
+module_path: docs
+title: AgentDock 文档与示例集（docs）
+scope:
+    - docs/
+source_files: []
+depends_on: []
+related_to:
+    - path: connector/adapter_runtime
+      reason: 文档维护 connector manifest JSON Schema 及示例配置，直接规范 connector 的适配器元数据格式。
+kk_module_id: a890db60-244b-4b58-9561-36fbad368934
+kk_ordinal: 8
+kk_cards:
+    architecture_design:
+        id: 69836191-5fe8-4b70-8f7a-b5484f1251b7
+        title: AgentDock 文档与示例集（docs）
+    coding_conventions:
+        id: cab03227-0be6-4275-9fde-60be28e9aa8f
+        title: AgentDock 文档与示例集（docs）
+    overview:
+        id: 322d561d-2dce-4302-9f07-d5ade2cf885a
+        title: AgentDock 文档与示例集（docs）
+    tech_stack:
+        id: e4af4419-c329-4034-92ab-100a5fab433d
+        title: AgentDock 文档与示例集（docs）
+    unique_setup_and_commands:
+        id: a21210c1-7a3d-4b01-80f2-377303695fc2
+        title: AgentDock 文档与示例集（docs）

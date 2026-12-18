@@ -1,0 +1,23 @@
+schema_version: 1
+module_path: core_engine
+title: AgentDock.Core — Agent 编排与适配器核心层
+scope:
+    - src/AgentDock.Core/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 48bda6c5-ee29-43b4-9bee-49b93c44a0d0
+kk_ordinal: 2
+kk_cards:
+    architecture_design:
+        id: 9b6a88eb-7273-49ac-9d46-6c3a51a0c7b4
+        title: AgentDock.Core — Agent 编排与适配器核心层
+    coding_conventions:
+        id: c697fba7-584d-4451-9534-b48f0b81965d
+        title: AgentDock.Core — Agent 编排与适配器核心层
+    overview:
+        id: 95dc925b-e514-45c0-a233-231b21e47fda
+        title: AgentDock.Core — Agent 编排与适配器核心层
+    tech_stack:
+        id: 552ecab5-0ad6-4928-a200-e98dfb1a656e
+        title: AgentDock.Core — Agent 编排与适配器核心层

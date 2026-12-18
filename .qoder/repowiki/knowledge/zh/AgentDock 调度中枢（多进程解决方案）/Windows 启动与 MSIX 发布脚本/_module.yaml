@@ -1,0 +1,28 @@
+schema_version: 1
+module_path: scripts
+title: Windows 启动与 MSIX 发布脚本
+scope:
+    - scripts/
+source_files: []
+depends_on: []
+related_to:
+    - path: windows_app
+      reason: MSIX 发布流水线通过 winapp CLI 打包并安装 AgentDock.exe（WinUI 宿主），同时管理开机启动项与桌面快捷方式（由 tray_status 模块负责）。
+kk_module_id: 6d92fb37-86b7-45ef-a9db-0cb8c791d211
+kk_ordinal: 9
+kk_cards:
+    architecture_design:
+        id: d1bd32f8-91a9-43e4-a893-ab23baa99b9d
+        title: Windows 启动与 MSIX 发布脚本
+    coding_conventions:
+        id: 3e2e2b4d-0587-4152-8172-648282989bb8
+        title: Windows 启动与 MSIX 发布脚本
+    overview:
+        id: 7d162510-382b-4c1c-82b1-faa1c84f6339
+        title: Windows 启动与 MSIX 发布脚本
+    tech_stack:
+        id: 94542128-a973-4e5c-b7ea-f7667f2c6da2
+        title: Windows 启动与 MSIX 发布脚本
+    unique_setup_and_commands:
+        id: b978e53d-7793-4390-98d8-28158ec9b06c
+        title: Windows 启动与 MSIX 发布脚本

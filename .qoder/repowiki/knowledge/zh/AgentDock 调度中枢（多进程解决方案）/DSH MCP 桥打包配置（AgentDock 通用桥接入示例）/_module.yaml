@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: dsh_bundle
+title: DSH MCP 桥打包配置（AgentDock 通用桥接入示例）
+scope:
+    - dsh/agentdock-mcp-bundle/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 3eb5eb19-92d8-44fe-8368-430d909186d2
+kk_ordinal: 6
+kk_cards:
+    architecture_design:
+        id: c5846ea1-c9cd-4b00-abb6-99f262be46a6
+        title: DSH MCP 桥打包配置（AgentDock 通用桥接入示例）
+    coding_conventions:
+        id: d1b22d09-dab7-4b93-97af-e9fdcf15687a
+        title: DSH MCP 桥打包配置（AgentDock 通用桥接入示例）
+    overview:
+        id: 5591d1c1-5bd6-4bfc-a3b3-6d00a323168e
+        title: DSH MCP 桥打包配置（AgentDock 通用桥接入示例）
+    tech_stack:
+        id: 9e4ba30b-55f9-41ec-a9c4-587e92f23037
+        title: DSH MCP 桥打包配置（AgentDock 通用桥接入示例）
+    unique_setup_and_commands:
+        id: 6856e07f-a190-4c9b-aeae-6321ca8eccb0
+        title: DSH MCP 桥打包配置（AgentDock 通用桥接入示例）
