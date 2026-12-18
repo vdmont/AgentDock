@@ -8,6 +8,7 @@ import readline from "node:readline";
 const MAX_CALLBACK_BODY_BYTES = 2 * 1024 * 1024;
 const DEFAULT_TIMEOUT_MS = 30_000;
 const WAIT_TASK_TIMEOUT_MS = 650_000;
+let internalRequestId = 0;
 
 function compactError(error) {
   return error instanceof Error ? error.message : String(error);
@@ -305,6 +306,9 @@ export class AgentDockConnector {
   }
 
   async callMcp(method, params, requestId, timeoutMs = DEFAULT_TIMEOUT_MS) {
+    // MCP 规定 request id 必须是非 null 的字符串或数字（null 会被服务端以 -32600 拒收）；
+    // 桥内部发起的调用没有宿主 request id，这里兜底生成一个。
+    const id = requestId ?? `bridge-${++internalRequestId}`;
     const token = await this._readToken();
     const response = await fetch(`${this.serviceBaseUrl}/mcp`, {
       method: "POST",
@@ -313,7 +317,7 @@ export class AgentDockConnector {
         Accept: "application/json, text/event-stream",
         "X-AgentDock-Token": token,
       },
-      body: JSON.stringify({ jsonrpc: "2.0", id: requestId, method, params }),
+      body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
       signal: AbortSignal.timeout(timeoutMs),
     });
     const text = await response.text();
@@ -324,7 +328,7 @@ export class AgentDockConnector {
     const messages = contentType.includes("text/event-stream")
       ? parseSseMessages(text)
       : [JSON.parse(text)];
-    const remote = messages.find((message) => message.id === requestId)
+    const remote = messages.find((message) => message.id === id)
       || messages.find((message) => message.id == null || message.result || message.error);
     if (!remote) throw new Error("AgentDock MCP returned no response payload.");
     if (remote.error) throw new Error(remote.error.message || "AgentDock MCP call failed.");

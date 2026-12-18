@@ -11,6 +11,7 @@ import { createManualInboxAdapter } from "../../connector/adapters/manual-inbox.
 import { createRunnerAdapter } from "../../connector/adapters/runner.mjs";
 import { createCodexAdapter } from "../../connector/adapters/codex.mjs";
 import { extractVendorIcon, extractExeIcon, iconFileUrl } from "../../connector/vendor-icon.mjs";
+import { claimInboxTask, scanInbox } from "./inbox.mjs";
 
 // AgentDock 通用桥（magpie 式）：所有 Agent 共用这一个实现，差异全部是配置。
 //
@@ -197,58 +198,11 @@ function createConnector(spec, { registrationEnabled = true } = {}) {
   });
 }
 
-// 回调收到的任务落盘成 <taskId>.json；宿主会话用 bridge_claim_task 认领并回报。
-async function scanInbox(spec) {
-  let names = [];
-  try {
-    names = await readdir(spec.inboxDir);
-  } catch {
-    return [];
-  }
-  const items = [];
-  for (const name of names) {
-    if (!name.endsWith(".json")) continue;
-    let record = null;
-    try {
-      record = JSON.parse(await readFile(path.join(spec.inboxDir, name), "utf8"));
-    } catch {
-      continue;
-    }
-    if (!record || record.claimed) continue;
-    items.push({
-      taskId: record.taskId,
-      agentId: record.agentId,
-      role: record.role,
-      workspacePath: record.workspacePath,
-      repositoryPath: record.repositoryPath,
-      prompt: record.prompt,
-      receivedAt: record.receivedAt,
-      claimed: false,
-      source: "inbox",
-    });
-  }
-  return items;
-}
+// 任务收件箱的落盘扫描与认领在 ./inbox.mjs。
 
-async function claimInboxTask(spec, taskId) {
-  const file = path.join(spec.inboxDir, taskId + ".json");
-  let record = null;
-  try {
-    record = JSON.parse(await readFile(file, "utf8"));
-  } catch {
-    return false;
-  }
-  record.claimed = true;
-  record.claimedAt = new Date().toISOString();
-  await writeFile(record, undefined).catch(() => {});
-  try {
-    const { writeFile: wf } = await import("node:fs/promises");
-    await wf(file, JSON.stringify(record, null, 2), "utf8");
-    return true;
-  } catch {
-    return false;
-  }
-}
+// 桥内部发起的 MCP 调用也要带非 null 的 JSON-RPC request id（服务端对 null 直接 -32600 拒收）。
+let requestSequence = 0;
+const nextRequestId = () => `bridge-${process.pid}-${++requestSequence}`;
 
 // 维护周期里用 MCP agentdock_register 重登记：保证服务端保存 launch 启动规格，
 // 且回调地址始终指向活着的实例（跨实例自愈）。
@@ -365,7 +319,7 @@ if (WORKER) {
           merged.set(item.taskId, { ...item, agentId: connector.agent.id });
         }
         const spec = specs.find((s) => s.id === connector.agent.id);
-        for (const item of await scanInbox(spec)) {
+        for (const item of await scanInbox(spec.inboxDir)) {
           if (!merged.has(item.taskId)) merged.set(item.taskId, { ...item, agentId: connector.agent.id });
         }
       }
@@ -375,7 +329,7 @@ if (WORKER) {
       const connector = byId.get(agentId) || primary;
       const inMemory = connector.claimTask(taskId);
       const spec = specs.find((s) => s.id === connector.agent.id);
-      const onDisk = spec ? await claimInboxTask(spec, taskId).catch(() => false) : false;
+      const onDisk = spec ? await claimInboxTask(spec.inboxDir, taskId).catch(() => false) : false;
       if (inMemory || onDisk) claimedRoute.set(taskId, connector.agent.id);
       return inMemory || onDisk;
     },
@@ -465,7 +419,7 @@ if (WORKER) {
               text: args.text,
             },
           },
-          null,
+          nextRequestId(),
           15_000,
         );
         return textResult({ ok: true });
@@ -494,7 +448,7 @@ if (WORKER) {
               summary: args.summary,
             },
           },
-          null,
+          nextRequestId(),
           30_000,
         );
         return textResult({ ok: true });
@@ -523,7 +477,7 @@ if (WORKER) {
               error: args.error,
             },
           },
-          null,
+          nextRequestId(),
           15_000,
         );
         return textResult({ ok: true });
@@ -558,7 +512,7 @@ if (WORKER) {
               inReplyTo: args.inReplyTo ?? null,
             },
           },
-          null,
+          nextRequestId(),
           15_000,
         );
       },
@@ -578,7 +532,7 @@ if (WORKER) {
         return await composite.callMcp(
           "tools/call",
           { name: "agentdock_mail_list", arguments: { agentId, includeAcked: args?.includeAcked === true } },
-          null,
+          nextRequestId(),
           15_000,
         );
       },
@@ -598,7 +552,7 @@ if (WORKER) {
         return await composite.callMcp(
           "tools/call",
           { name: "agentdock_mail_ack", arguments: { agentId, upToCommit: args?.upToCommit ?? null } },
-          null,
+          nextRequestId(),
           15_000,
         );
       },

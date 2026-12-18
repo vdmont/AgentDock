@@ -189,3 +189,20 @@
   修法：把 `null` 换成生成的 id，或在 `connector.callMcp` 里对 null/undefined 兜底生成。
 - 自检：注册持久化 + 心跳 + 真实图标 + 邮件发送/列表/确认已读全部实测通过（`mailbox.git` 已建，
   自检邮件 commit `92251c7`，已 ack）。
+
+## 2026-12-19 · 修复通用桥 P0：bridge_* 全部 400 + 收件箱认领不落盘
+
+- 根因 1：`tools/bridge/server.mjs` 六处本地工具调服务端 MCP 时把 request id 传成 `null`，
+  服务端按 MCP 规范以 -32600 拒收。两层都修：桥内改用 `nextRequestId()`（`bridge-<pid>-<序号>`）；
+  `connector/index.mjs` 的 `callMcp` 对 null/undefined 兜底生成 id（`bridge-<序号>`），覆盖所有调用方。
+- 根因 2（做竞品调研时读代码发现）：`claimInboxTask` 在动态 import 之前调用了未导入的 `writeFile`，
+  必抛 ReferenceError 且被调用方 `.catch(() => false)` 吞掉——收件箱任务的 `claimed` 标记从未写回磁盘，
+  桥重启后已认领的任务会重新出现在待办里。
+- 重构：`scanInbox` / `claimInboxTask` 抽到 `tools/bridge/inbox.mjs`（纯文件操作，可单测）。
+- 测试：新增 `tests/js/`（node:test，10 个）——`callMcp` 的 id 兜底与 SSE 按 id 匹配、收件箱扫描与
+  认领落盘、对 `server.mjs` 的静态守护（按括号层级切分实参，检查每个 `callMcp("tools/call")`
+  的第三个参数；对修复前的文件回放能抓到全部 6 处 null）。运行：`node --test tests/js/`。
+- 验证：对运行中的真实服务只读调用 `agentdock_mail_list`——`id: null` 复现 400 / -32600，
+  生成的 id 返回 200。C# 侧未改动（40 个测试不受影响，本次未重跑）。
+- 已知未修（下一步）：子任务失败与合并冲突只进「user」活动流，不交回主 Agent；
+  持久化写失败只写日志、界面不体现。
