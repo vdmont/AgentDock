@@ -23,6 +23,11 @@
   "connection": {
     "type": "inbox"
   },
+  "host": {
+    "app": "Qoder CN",
+    "detect": ["${HOME}/.qoder-cn"],
+    "mcp": { "format": "mcpServers", "path": "${HOME}/.qoder-cn/settings.json" }
+  },
   "metadata": {
     "avatarGlyph": "QD",
     "accentHex": "#6C5CE7",

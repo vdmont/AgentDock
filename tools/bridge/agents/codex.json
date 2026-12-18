@@ -23,6 +23,11 @@
   "connection": {
     "type": "codex"
   },
+  "host": {
+    "app": "Codex",
+    "detect": ["${HOME}/.codex"],
+    "mcp": { "format": "codex-toml", "path": "${HOME}/.codex/config.toml" }
+  },
   "metadata": {
     "avatarGlyph": "CX",
     "accentHex": "#10A37F",

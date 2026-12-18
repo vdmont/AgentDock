@@ -23,6 +23,11 @@
   "connection": {
     "type": "inbox"
   },
+  "host": {
+    "app": "ZCode",
+    "detect": ["${HOME}/.zcode/cli"],
+    "mcp": { "format": "zcode", "path": "${HOME}/.zcode/cli/config.json" }
+  },
   "metadata": {
     "avatarGlyph": "ZC",
     "accentHex": "#F59E0B",

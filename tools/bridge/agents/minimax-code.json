@@ -23,6 +23,11 @@
   "connection": {
     "type": "inbox"
   },
+  "host": {
+    "app": "MiniMax Code",
+    "detect": ["${HOME}/.minimax"],
+    "mcp": { "format": "mcpServers", "path": "${HOME}/.minimax/mcp.json" }
+  },
   "metadata": {
     "avatarGlyph": "MC",
     "accentHex": "#FF5A5F",

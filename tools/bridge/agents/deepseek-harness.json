@@ -23,6 +23,11 @@
   "connection": {
     "type": "inbox"
   },
+  "host": {
+    "app": "DeepSeek Harness",
+    "detect": ["${HOME}/.dsh/profiles"],
+    "mcp": { "format": "dsh-bundle", "package": "@local/agentdock-mcp" }
+  },
   "metadata": {
     "avatarGlyph": "DS",
     "accentHex": "#4D6BFE",

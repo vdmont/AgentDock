@@ -15,7 +15,7 @@ import { claimInboxTask, scanInbox } from "./inbox.mjs";
 
 // AgentDock 通用桥（magpie 式）：所有 Agent 共用这一个实现，差异全部是配置。
 //
-//   agents/*.json  —— 每个 Agent 一份纯配置（身份、图标关键词、执行方式、心跳）。
+//   agents/*.json  —— 每个 Agent 一份纯配置（身份、图标关键词、执行方式、心跳、宿主配置在哪）。
 //   server.mjs     —— 唯一的代码：注册、心跳、图标自动提取、任务收发、MCP 工具面。
 //
 // 接入新 Agent = 在 agents/ 里加一个 JSON，不改任何代码。执行方式由
