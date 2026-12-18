@@ -206,3 +206,25 @@
   生成的 id 返回 200。C# 侧未改动（40 个测试不受影响，本次未重跑）。
 - 已知未修（下一步）：子任务失败与合并冲突只进「user」活动流，不交回主 Agent；
   持久化写失败只写日志、界面不体现。
+
+## 2026-12-19 · 实测：桥验收脚本 + ACP 冒烟（DeepSeek Harness）通过
+
+- 新增 `tests/e2e/` 三个手动脚本（不进测试运行器，需本地服务在跑）：
+  `bridge-acceptance.mjs`（以宿主方式 stdio 挂桥、不注册、只调只读工具，验 `bridge_*` 不再 400）、
+  `tower-state.mjs`（只读看谁在线与任务计数）、`acp-smoke.mjs`（最小 ACP 客户端）。
+- ACP 冒烟（`dsh.cmd --profile acp`；DSH 自带命令行在
+  `%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd`）：
+  initialize 1.5s → session/new 2.9s → session/prompt 5.0s `end_turn`；更新顺序
+  `agent_thought_chunk` → `agent_message_chunk` → `usage_update`（DSH 实现的是 v1，用 `sessionUpdate`
+  判别，不是 v2 的 `type`）。思考片段与每轮 token 用量都是协议自带的。
+- **坑**：ACP profile 不继承桌面会话的模型配置——新会话默认路由 `deepseek-official`（要 API key），
+  首轮报 -32603 "no API key"；用 `session/set_config_option`（configId=model）切到
+  `deepseek-account` 路由后正常。会话还暴露 `reasoning_effort`（off/low/high/max）。
+  结论：每个 Agent 的默认模型与推理强度要写进它的接入配置。
+- **本机现状**：Qoder CN 这个 IDE 没有捆绑 `qoder` 命令行；MiniMax Code 桌面版里的
+  `mcode-tools/cli.mjs` 是连接器工具，不是 Agent CLI；Codex CLI 也不在 PATH 上——
+  要用 ACP 驱动这几家，得先装它们各自的命令行。
+- **「在线」的真实含义**：一个桥实例会把 `agents/` 下 4 份配置全部注册，所以塔台里的「在线」只代表
+  有桥在心跳，不代表那个 Agent 有会话在听。实测时 DSH 与 Qoder CN 各挂着一个桥（均为修复前的旧代码）。
+- 未测（下一步）：需要客户端提供文件 / 终端能力时，Agent 怎么发请求（`fs/*`、`terminal/*`）
+  与权限请求（`session/request_permission`）——这是审批卡片与调用链记录的接入点。
