@@ -258,3 +258,21 @@
 - 贡献者协议（CLA）暂不加：目前没有外部贡献者；出现第一个外部贡献、或确定要做闭源商用版时再加。
 - `docs/wiki/` 没删：业主认为全部过时，核对后只有 01、03 是明确停维的存档；04 / 05 / README 当天刚更新，
   00 / 02 / 06 是 Repo Wiki 不覆盖的操作事实。去留待业主确认。顺手把上面「未决事项」第 5 条改成现状。
+
+## 2026-12-19 · 宿主安装器：一条命令把桥挂进本机各宿主
+
+- 新增 `tools/bridge/install.mjs`（路线里的「安装器」）。宿主的「配置文件在哪、什么格式」写进各 Agent JSON 的
+  `host` 段（仍然是「接入 = 一份 JSON」），安装器据此找到本机宿主并写入，`AGENTDOCK_AGENTS` 过滤自动带上——
+  也就堵住了「宿主桥漏设过滤、把 agents/ 下全部 Agent 注册成在线」这个坑。
+- 行为：默认只预览；`--apply` 才写，写前备份成 `<文件>.agentdock-bak-<时间>`；只动 `agentdock` 一项，
+  其余内容与缩进换行原样保留；不是合法 JSON 就报错不写；写入前再读一次，预览后被改过就放弃。`--remove` 卸载。
+- 认得的形状与本机核对结果（只预览，未写入）：
+  - Qoder CN `~/.qoder-cn/settings.json`（`mcpServers`）→ 已挂
+  - MiniMax Code `~/.minimax/mcp.json`（`mcpServers`）→ 已挂（MiniMax 那边自己配的，带过滤）
+  - ZCode `~/.zcode/cli/config.json`（`mcp.servers`，用户级）→ 未挂；现在生效的是工作区级 `.zcode/config.json`
+  - Codex `~/.codex/config.toml`（TOML）→ 未挂，`[mcp_servers.*]` 一张表都没有
+  - DeepSeek Harness → bundle 已链接进 desktop profile，判定已挂；安装器对 DSH 只检测不代写
+- 测试：`tests/js/install.test.mjs` 15 个（临时目录里搭假宿主，不碰真实配置），JS 测试合计 25 个全过。
+- 没验过：Codex 的 TOML 写入只有单元测试（本机没装 Codex CLI）；国际版 Qoder 的配置路径未核实。
+- 待业主决定是否在本机执行 `--apply`：它会改 ZCode 的**用户级**配置（所有工作区的 ZCode 会话都会带上桥）
+  和 Codex 的 config.toml，所以没有代做。

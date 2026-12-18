@@ -110,6 +110,7 @@ dotnet run --project src/AgentDock.App/AgentDock.App.csproj -- --show
 - **人工维护文档**：[docs/wiki/README.md](docs/wiki/README.md)——设计原则、构建发布命令、时间线、本机环境坑。
 - **竞品调研与方向决策**：[docs/research/2026-12-competitor-landscape.md](docs/research/2026-12-competitor-landscape.md)——GitHub 同类项目对比、ACP 等一手核实、已定方向与路线。
 - Agent 接入指南：[docs/AGENT_CONNECTOR_GUIDE.md](docs/AGENT_CONNECTOR_GUIDE.md)
+- 通用桥与宿主安装器：[tools/bridge/README.md](tools/bridge/README.md)——`node tools/bridge/install.mjs` 一条命令查看（`--apply` 写入）本机各 Agent 宿主是否已挂上塔台。
 
 完整协议见：
 

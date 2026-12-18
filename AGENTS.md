@@ -44,7 +44,8 @@ AgentDock：Windows 11 本地多 Agent 调度中枢（塔台）。WinUI 3 UI + A
 
 - 构建：`dotnet build AgentDock.slnx -c Debug -nr:false -m:1 -p:UseSharedCompilation=false`
 - 测试（沙箱里 dotnet test 不可用）：`dotnet run --project tests/AgentDock.Tests.Runner -c Debug`（40 个全过，退出码=失败数）
-- JS 测试（桥与连接器）：`node --test tests/js/`（10 个全过，退出码=失败数）
+- JS 测试（桥与连接器）：`node --test tests/js/`（25 个全过，退出码=失败数）
+- 挂宿主：`node tools/bridge/install.mjs` 预览、加 `--apply` 写入（把桥写进各宿主的 MCP 配置，见 tools/bridge/README.md）
 - 打包发布：`pwsh -File scripts/release-msix.ps1`（详见 wiki/02 第 3 节）
 - UI 验证：`winapp ui inspect/invoke/screenshot -a AgentDock.App`
 
