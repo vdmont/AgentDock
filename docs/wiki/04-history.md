@@ -171,3 +171,21 @@
   `IsPromoted` 置 1，否则用户点不到图标。
 - 打包安装流程：`scripts/release-msix.ps1` → `Add-AppxPackage -ForceApplicationShutdown`；
   版本号在 `src/AgentDock.App/Package.appxmanifest`，不升版本号装不上去。
+
+## 2026-12-18 · Qoder 会话接入塔台 + 两个坑
+
+- 接入按铁律 2 只加配置：`tools/bridge/agents/qoder.json`（inbox 型，`id=qoder-agentdock`，
+  `iconKeywords=["Qoder"]`）。桥启动时自动提取到真实图标（`icons/qoder-agentdock.png`），未手绘。
+  宿主侧在 Qoder 里挂 stdio MCP（`server.mjs` + `AGENTDOCK_AGENTS=qoder-agentdock`，用户级配置不进仓库）。
+- **坑 1：塔台写不了库**。当时监听 18765 的是 12-17 起的 Debug 开发实例（`dotnet …\bin\Debug\net11.0\AgentDock.Service.dll`），
+  注册 POST 返回 `400 SQLite Error 8: 'attempt to write a readonly database'`——`agentdock.db` 与 `service.log`
+  都停在 12-14 23:26，数据目录里连 `mailbox.git` 都没有。内存态正常（所以列表里 Agent 看着在线），
+  但注册持久化、事件、call_log、邮件、任务全部写不进去。在正常会话里重启服务后恢复。
+- **坑 2（未修）：`bridge_*` 工具把 JSON-RPC request id 写死成 `null`**。`tools/bridge/server.mjs` 里
+  `bridge_progress` / `bridge_complete` / `bridge_fail` / `bridge_mail_send` / `bridge_mail_list` / `bridge_mail_ack`
+  调 `composite.callMcp("tools/call", …, null, …)`，服务侧 MCP 直接拒收：
+  `HTTP 400 "Request id must not be null"`。转发的 `agentdock_*` 工具正常（用 `request.id`）。
+  影响所有走通用桥的宿主（DSH / MiniMax / Codex）：认领任务后无法回报进展与完成，桥的邮件三工具也不可用。
+  修法：把 `null` 换成生成的 id，或在 `connector.callMcp` 里对 null/undefined 兜底生成。
+- 自检：注册持久化 + 心跳 + 真实图标 + 邮件发送/列表/确认已读全部实测通过（`mailbox.git` 已建，
+  自检邮件 commit `92251c7`，已 ack）。
