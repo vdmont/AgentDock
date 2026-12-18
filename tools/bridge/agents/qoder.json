@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "agent": {
+    "id": "qoder-agentdock",
+    "displayName": "Qoder",
+    "kind": "ide",
+    "version": "1.0.0",
+    "description": "Qoder 会话接入 AgentDock 塔台：注册、心跳，任务落收件箱由会话认领并回报；本会话专职 Repo Wiki 与知识卡片维护。"
+  },
+  "capabilities": {
+    "canLead": true,
+    "canCode": true,
+    "canReview": true,
+    "canUseTools": true,
+    "supportsStreaming": false,
+    "supportsApproval": true
+  },
+  "callback": {
+    "url": "http://127.0.0.1:0/agentdock/tasks",
+    "heartbeatSeconds": 15,
+    "executionTimeoutSeconds": 1800
+  },
+  "connection": {
+    "type": "inbox"
+  },
+  "metadata": {
+    "avatarGlyph": "QD",
+    "accentHex": "#6C5CE7",
+    "iconKeywords": ["Qoder"],
+    "callbackPort": "ephemeral",
+    "notes": "图标自动提取：本机安装的 Qoder（AppData\\Local\\Programs\\Qoder CN）；提取失败回退字母头像，不手绘。"
+  }
+}

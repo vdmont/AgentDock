@@ -11,6 +11,7 @@ tools/bridge/
     codex.json                  Codex（codex 适配器直跑）
     minimax-code.json           MiniMax Code（收件箱 + 会话认领）
     deepseek-harness.json       DeepSeek Harness（收件箱 + 会话认领）
+    qoder.json                  Qoder（收件箱 + 会话认领）
   launch-codex.cmd              Codex config.toml 的兼容入口
   README.md
 ```
@@ -38,6 +39,7 @@ stdio MCP 指向 `server.mjs`，用 `AGENTDOCK_AGENTS` 过滤本会话关心的 
 - DeepSeek Harness：`dsh/agentdock-mcp-bundle/` 已配好（`AGENTDOCK_AGENTS=dsh-agentdock`）。
 - Codex：`launch-codex.cmd`（内部已设 `AGENTDOCK_AGENTS=codex`），config.toml 指向它。
 - MiniMax Code：同样方式，`AGENTDOCK_AGENTS=mcode-agentdock`。
+- Qoder：MCP 连接器指向 `server.mjs`，`cwd=tools/bridge`、`AGENTDOCK_AGENTS=qoder-agentdock`（本机用户级配置，不进仓库）。
 
 工具面：`agentdock_*` 原样转发自 AgentDock 服务；`bridge_status` / `bridge_pending_tasks` / `bridge_claim_task` / `bridge_progress` / `bridge_complete` / `bridge_fail` 用于认领塔台派发的任务并回报（认领过的任务回报时自动路由，不必重复传 agentId）。
 
