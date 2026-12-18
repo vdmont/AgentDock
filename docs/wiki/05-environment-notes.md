@@ -46,7 +46,7 @@
 
 ## 对话迁移检查单（新 Agent 上电十件事）
 
-1. 读 docs/wiki/ 全部六篇。
+1. 读 AGENTS.md；代码结构/协议查 `.qoder/repowiki/`（Wiki + 知识卡片），人工事实读 docs/wiki/ 00、02、04、05、06。
 2. `git log --oneline -8` 与 `git tag` 对照 04-history。
 3. `GET http://127.0.0.1:18765/health` 确认塔台在跑（没跑就启动 MSIX 或 dotnet run Service）。
 4. `Get-AppxPackage -Name AgentDock` 确认本机版本。
@@ -54,5 +54,5 @@
 6. `GET /api/agents` 看塔台现状（谁在线/图标是否齐全）。
 7. 检查 DSH bundle 是否指向 tools/bridge（本会话 MCP 说明文本应为"通用桥 magpie 式"）。
 8. 有未迁移的宿主（codex/minimax）→ 提醒用户或代为迁移。
-9. 跑一遍测试（TEMP 指工作区）确认基线 22/22。
+9. 跑一遍测试（TEMP 指工作区）确认基线 40/40。
 10. 有新进展 → 更新 04-history。
