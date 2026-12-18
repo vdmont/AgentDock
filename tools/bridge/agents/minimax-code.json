@@ -4,8 +4,8 @@
     "id": "mcode-agentdock",
     "displayName": "MiniMax Code",
     "kind": "desktop",
-    "version": "3.1.0",
-    "description": "MiniMax Code 接入 AgentDock 塔台：注册、心跳，任务落收件箱由宿主会话认领。"
+    "version": "1.1.0",
+    "description": "MiniMax Code 桌面端接入 AgentDock 塔台：由通用桥（tools/bridge/server.mjs）注册、心跳；任务落收件箱 tasks-inbox/mcode-agentdock/，由宿主会话认领并回报（bridge_claim_task / bridge_progress / bridge_complete / bridge_fail）。"
   },
   "capabilities": {
     "canLead": true,
@@ -28,6 +28,6 @@
     "accentHex": "#FF5A5F",
     "iconKeywords": ["MiniMax"],
     "callbackPort": "ephemeral",
-    "notes": "图标自动提取：本机安装的 MiniMax Code（已实测 256px）。"
+    "notes": "图标自动提取：本机安装的 MiniMax Code（已实测 256px，缓存 icons/mcode-agentdock.png）；回调端口临时分配，离线启动规格由通用桥以 --worker --agent mcode-agentdock 登记。"
   }
 }
