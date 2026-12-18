@@ -108,6 +108,7 @@ dotnet run --project src/AgentDock.App/AgentDock.App.csproj -- --show
 
 - **Repo Wiki 与知识卡片**（Agent 接手必读，Qoder 生成）：`.qoder/repowiki/zh/content/`（Wiki 页面）与 `.qoder/repowiki/knowledge/zh/`（知识卡片）——代码结构、协议、模块职责按需检索；生成物请在 Qoder 知识中心修改后重新导出。
 - **人工维护文档**：[docs/wiki/README.md](docs/wiki/README.md)——设计原则、构建发布命令、时间线、本机环境坑。
+- **竞品调研与方向决策**：[docs/research/2026-12-competitor-landscape.md](docs/research/2026-12-competitor-landscape.md)——GitHub 同类项目对比、ACP 等一手核实、已定方向与路线。
 - Agent 接入指南：[docs/AGENT_CONNECTOR_GUIDE.md](docs/AGENT_CONNECTOR_GUIDE.md)
 
 完整协议见：
@@ -191,3 +192,7 @@ Agent 图标缓存：
 - 自动合并遇到冲突时会停止并记录错误，需要人工处理。
 - 当前任务队列和 Agent 执行进程不跨 AgentDock 服务重启自动恢复；Agent 注册记录、回调地址和离线启动规格会持久化。
 - 离线 Agent 必须保存启动规格才能被直接唤醒；只有 GUI 且无自动执行接口的 Agent 仍需打开一次连接器。
+
+## 许可证
+
+Apache-2.0，全文见 [LICENSE](LICENSE)，补充声明见 [NOTICE](NOTICE)。AgentDock 的名称与图标归项目作者所有，不随代码一同授权；欢迎 fork，请使用你自己的名称与品牌。

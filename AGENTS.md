@@ -25,6 +25,11 @@ AgentDock：Windows 11 本地多 Agent 调度中枢（塔台）。WinUI 3 UI + A
 - `06-git-mailbox.md` git 手册 + Agent 邮箱（MailStore）设计与手工操作
 - `01-directory-map.md` / `03-protocols.md` **已被 Repo Wiki 取代，停止维护**，仅作存档
 
+**竞品与方向 → 读 docs/research/**
+
+- `docs/research/2026-12-competitor-landscape.md` —— GitHub 同类项目对比、ACP / STORM 等核实记录、
+  业主已定的方向（定位、ACP、许可证、跨平台）与修订后的路线。改方向前先读它的第 8 节。
+
 ## Repo Wiki 怎么改（重要）
 
 `.qoder/repowiki/` 下除 `wiki_plan.yaml` 外**全是生成物，禁止手改**——重新生成或导出会整份覆盖。

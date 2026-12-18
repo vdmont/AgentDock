@@ -119,8 +119,9 @@
    （旧路径已删除，未迁移前 codex/mcode 在塔台显示离线）。
 4. codex 没有可提取的真实图标（CLI exe 无图标资源、无桌面安装）→ 显示字母头像，装了
    ChatGPT/Codex 桌面端后会自动带上。
-5. **P1/P2 待办**（外部建议里排队的那几条）：调度关系 DAG 页面、审批通知卡片、
-   轻量元数据 outputs/selfCheck、completionMode 可插拔、IWorkspaceStrategy 立桩。
+5. 外部建议里的 P1/P2 大半已做（调度关系 DAG 页面、outputs/selfCheck、completionMode 可插拔、call_log）；
+   还剩：可点「批准 / 拒绝」的审批卡片（现在只有「等待审批」的状态标记）、IWorkspaceStrategy 立桩。
+6. 修订后的完整路线见 `docs/research/2026-12-competitor-landscape.md` 第 9 节。
 
 ## 2026-12-14 · git 邮箱落地（commit 待查 git log）
 
@@ -245,3 +246,15 @@
 - 本次在线靠后台桥守护（`--daemon`，设了 4 小时上限）；常驻应以宿主会话自己挂的桥为准。
 - 发现：DSH / Qoder CN 挂着的两个旧桥里有一个没设 `AGENTDOCK_AGENTS` 过滤，把 4 份配置全注册了
   （所以 codex、mcode 也显示在线）。已在 `tools/bridge/README.md` 写明每个宿主都要设过滤。
+
+## 2026-12-19 · 许可证 Apache-2.0 + 竞品调研结论归档
+
+- 新增 `LICENSE`（Apache-2.0 全文，取自 apache.org 的官方文本，未改动）与 `NOTICE`（名称与图标归作者，
+  fork 请换名）；README 加「许可证」一节。
+- 调研结论与业主决策归档到 `docs/research/2026-12-competitor-landscape.md`（竞品对比、驱动通道、
+  一手核实、优劣势、修订路线），`AGENTS.md` 与 README 加了入口。
+- 业主决策（原话见该文档第 8 节）：定位是通用、平权的 Agent 总线 + 「需要你」的面板，不做 IDE；
+  走 ACP、不读 Agent 本地会话文件；跨平台先网页后原生托盘；先做宿主安装器，再做 ACP 适配。
+- 贡献者协议（CLA）暂不加：目前没有外部贡献者；出现第一个外部贡献、或确定要做闭源商用版时再加。
+- `docs/wiki/` 没删：业主认为全部过时，核对后只有 01、03 是明确停维的存档；04 / 05 / README 当天刚更新，
+  00 / 02 / 06 是 Repo Wiki 不覆盖的操作事实。去留待业主确认。顺手把上面「未决事项」第 5 条改成现状。
